@@ -1,43 +1,46 @@
-**Prerequisites:** [[Telescope System Document]]
+**Prerequisites:** [[Telescope Document]] (Telescope 0.3.0, rev 454)
 
 Every step answers one question: given accuracy e and sample size m, how likely is a bad sample?
 The answer is the right-hand side of the `Prob` line. Watch which variables it mentions as the conditions loosen.
 
+`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `Prob[S ~ D^m](φ)` is the probability that φ holds for a sample S of m independent draws from D (spec §5).
+
 ## Step 1. One h
 
-```
+```telescope
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
 let fix h : X -> Bool # fixed before the sample is drawn
-let fix e in R where e > 0
-let fix m in N where m >= 1
-# Hoeffding
-Prob[S ~ D^m](|EmpError(S, h) - Error(D, h)| > e) <= 2 * exp(-2 * e^2 * m)
+let fix e : R where e > 0
+let fix m : N where m >= 1
+Prob[S ~ D^m](|EmpError(S, h) - Error(D, h)| > e)
+  <= 2 * exp(-2 * e^2 * m) by ? # Hoeffding, UML Lemma 4.5
 ```
 
 The bound mentions only e and m, not D or h.
 
 ## Step 2. Bad h chosen after seeing S
 
-```
+```telescope
 let fix X : Type
 let fix P : Measure(X) where IsProbabilityMeasure(P), NoAtoms(P)
-def D := Measure.map(lambda x: (x, true), P) # every label is 1
-let fix m in N where m >= 1
+D := Measure.map(lambda (x : X) { return (x, true) }, P) # every label is 1
+let fix m : N where m >= 1
 Prob[S ~ D^m]({
   # 1 only on sample points; labels are ignored, which is fine because every label is 1
-  def hS : X -> Bool := lambda x: { let i : Fin(m) where S(i).1 = x; exists i }
+  hS : X -> Bool := lambda (x : X) { let i : Fin(m) where S(i).1 = x; exists i }
   # perfect on S, wrong almost everywhere
   EmpError(S, hS) = 0 and Error(D, hS) = 1
-}) = 1
+}) = 1 by ? # UML §2.2.1; P has no atoms, so the m sample points have probability 0
 ```
 
 For hS the bad-sample probability is 1, for every m. Step 1's bound only covers an h fixed before S is drawn, so we need a bound that covers every h in H at once.
 
 From now on we use the following definition.
 
-```
-def Representative<X : Type, m : N where m >= 1>(
+```telescope
+# EmpError divides by m, so every use owes m != 0; no precondition is needed
+def Representative<X : Type, m : N>(
   S : (X × Bool)^m,
   H : Set(X -> Bool),
   D : Measure(X × Bool),
@@ -50,14 +53,14 @@ def Representative<X : Type, m : N where m >= 1>(
 
 ## Step 3. Finite H
 
-```
+```telescope
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
 let fix H : Set(X -> Bool) where Finite(H), card(H) >= 1
-let fix e in R where e > 0
-let fix m in N where m >= 1
-# Step 1 for each h, added up
-Prob[S ~ D^m](not Representative(S, H, D, e)) <= 2 * card(H) * exp(-2 * e^2 * m)
+let fix e : R where e > 0
+let fix m : N where m >= 1
+Prob[S ~ D^m](not Representative(S, H, D, e))
+  <= 2 * card(H) * exp(-2 * e^2 * m) by ? # Step 1 for each h, added up: UML Corollary 4.6
 ```
 
 Loosening h to H multiplies the bound by card(H). The bound still doesn't mention D, so one formula serves every distribution. This is what later lets a single sample size work without knowing D.
@@ -66,10 +69,10 @@ Loosening h to H multiplies the bound by card(H). The bound still doesn't mentio
 
 A finite set of points C only sees what H does on C. Restricting H to C gives at most 2^card(C) functions, however large H is. Growth counts them for the worst C of size m.
 
-```
+```telescope
 # H seen only on C
 def Restriction<X : Type>(H : Set(X -> Bool), C : Finset(X)) -> Set(C -> Bool) {
-  return Set[h in H](lambda c: h(c))
+  return Set[h in H](lambda (c : C) { return h(c) })
 }
 
 # the most behaviours H shows on any m points
@@ -80,14 +83,15 @@ def Growth<X : Type>(H : Set(X -> Bool), m : N) -> N {
 
 Growth(H, m) <= 2^m always holds, and for finite H, Growth(H, m) <= card(H).
 
-```
+```telescope
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
 let fix H : Set(X -> Bool)
-let fix e in R where e > 0
-let fix m in N where m >= 1
+let fix e : R where e > 0
+let fix m : N where m >= 1
 # ghost sample: on 2m points, H acts like only Growth(H, 2m) functions
-Prob[S ~ D^m](not Representative(S, H, D, e)) <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8)
+Prob[S ~ D^m](not Representative(S, H, D, e))
+  <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Vapnik and Chervonenkis 1971; UML Theorem 6.11
 ```
 
 card(H) becomes Growth(H, 2m). The count can now grow with m, so the bound goes to 0 only if the decay outruns it.
@@ -96,7 +100,7 @@ card(H) becomes Growth(H, 2m). The count can now grow with m, so the bound goes 
 
 H shatters C when it can produce every labelling of C. The VC dimension is the size of the largest set H can shatter.
 
-```
+```telescope
 # every labelling of C is produced by some h in H
 def Shatters<X : Type>(H : Set(X -> Bool), C : Finset(X)) {
   card(Restriction(H, C)) = 2^card(C)
@@ -110,60 +114,64 @@ def VCdim<X : Type>(H : Set(X -> Bool)) -> ENat {
 
 So Growth(H, m) = 2^m for every m <= VCdim(H), and Sauer's lemma says the growth turns polynomial once m passes it.
 
-```
+```telescope
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
-let fix d in N
-let fix H : Set(X -> Bool) where VCdim(H) = d # d in N, so VCdim(H) is finite
-let fix e in R where e > 0
-let fix m in N where m >= 1
-# Sauer: Growth(H, 2m) <= (2m + 1)^d
-Prob[S ~ D^m](not Representative(S, H, D, e)) <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8)
+let fix d : N
+let fix H : Set(X -> Bool) where VCdim(H) = d # N is cast to ENat, so VCdim(H) is finite
+let fix e : R where e > 0
+let fix m : N where m >= 1
+Growth(H, 2 * m) <= (2 * m + 1)^d by ? # Sauer's lemma, UML Lemma 6.10
+Prob[S ~ D^m](not Representative(S, H, D, e))
+  <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Step 4
+  <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8)
 ```
 
 A polynomial count against exponential decay, so the bound goes to 0. d sets how long that takes.
 
 ## Step 6. All functions
 
-```
+```telescope
 let fix X : Type where Infinite(X)
-def H := Set[h : X -> Bool](h)
+H := Set[h : X -> Bool](h)
 # Growth(H, 2m) = 4^m, so Step 4 gives 4 * 4^m * exp(-e^2 * m / 8)
 #   = 4 * exp(m * (log(4) - e^2 / 8)), which grows with m: no information
 
 # No Free Lunch: no better bound exists
-let fix m in N where m >= 1
+let fix m : N where m >= 1
 let fix A : (X × Bool)^m -> (X -> Bool)
-let D : Measure(X × Bool) where IsProbabilityMeasure(D),
-    Prob[S ~ D^m](Error(D, A(S)) >= 1/8) >= 1/7
-exists D
+let D : Measure(X × Bool) where
+  IsProbabilityMeasure(D),
+  Prob[S ~ D^m](Error(D, A(S)) >= 1/8) >= 1/7
+exists D by ? # No-Free-Lunch, UML Theorem 5.1
 ```
 
 At e = 1/8, the failure probability stays at least 1/7, for every m and every algorithm. Here D is a witness chosen after m and A, so it may depend on both.
 
 ## Step 7. Realizable D
 
-```
+```telescope
 let fix X : Type
 let fix H : Set(X -> Bool) where Finite(H), card(H) >= 1
 # D moved below H: Realizable(H, D) mentions H, so H must come first
 # both lines are fixed, so the move changes nothing else
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D), Realizable(H, D)
-let fix e in R where 0 < e < 1
-let fix m in N where m >= 1
+let fix e : R where 0 < e < 1
+let fix m : N where m >= 1
 # one bad h survives m draws with probability (1 - e)^m <= exp(-e m)
-Prob[S ~ D^m]({ let h in VersionSpace(H, S) where Error(D, h) > e; exists h }) <= card(H) * exp(-e * m)
+Prob[S ~ D^m]({ let h in VersionSpace(H, S) where Error(D, h) > e; exists h }) <= card(H) * exp(-e * m) by ? # UML Corollary 2.3
 ```
 
 Tightening D to realizable ones changes the exponent from e^2 to e.
 
 ## The Theorem
 
-```
+```telescope
 let fix X : Type
-let fix H : Set(X -> Bool)
-UniformConvergence(H) <=> ERMLearnsAgnostic(H) <=> AgnosticPACLearnable(H)
-  <=> PACLearnable(H) <=> ERMLearnsPAC(H) <=> FiniteVCdim(H)
+# H nonempty: otherwise UniformConvergence(H) holds vacuously but no ERM rule exists
+let fix H : Set(X -> Bool) where { let h0 in H; exists h0 }
+UniformConvergence(H) iff ERMLearnsAgnostic(H) iff AgnosticPACLearnable(H)
+  iff PACLearnable(H) iff ERMLearnsPAC(H) iff FiniteVCdim(H)
 ```
 
 | Step | condition | bound | → 0 as m grows? |
@@ -187,7 +195,7 @@ UniformConvergence(H) <=> ERMLearnsAgnostic(H) <=> AgnosticPACLearnable(H)
 **Step 4.** `Restriction`: UML ch. 6 "The VC-Dimension", Definition 6.2 (restriction of H to C). `Growth`: Definition 6.9 (Growth Function).
 Bound: Vapnik & Chervonenkis (1971), "On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities". UML proves the same idea in expectation form instead: §6.5.2, Theorem 6.11.
 
-**Step 5.** Ref: UML ch. 6 "The VC-Dimension": Definition 6.3 (Shattering), Definition 6.5 (VC-dimension), and §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles). The bound (2m + 1)^d is a looser form of Lemma 6.10, since sum[i in 0...d](choose(2m, i)) <= (2m + 1)^d.
+**Step 5.** Ref: UML ch. 6 "The VC-Dimension": Definition 6.3 (Shattering), Definition 6.5 (VC-dimension), and §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles). The bound (2m + 1)^d is a looser form of Lemma 6.10.
 
 **Step 6.** Ref: UML ch. 5 "The Bias-Complexity Tradeoff", Theorem 5.1 (No-Free-Lunch) and Corollary 5.2. Growth(H, m) = 2^m: every C is shattered (Definition 6.3).
 

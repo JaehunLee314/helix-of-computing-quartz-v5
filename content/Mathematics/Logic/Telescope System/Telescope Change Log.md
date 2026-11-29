@@ -1,5 +1,40 @@
 Changes to the Telescope spec, newest first. Each entry lists the changes from the version before it.
 
+## 0.3.0 (2026-11-28)
+
+0.3.0 adds the proof layer and puts the language and the proofs in one spec: Part I (the language), Part II (proofs) and an appendix (theory, Lean, building a full system, glossary). Changes from 0.2.0, including the fixes from the 0.3.0 stress test and the SLT test:
+
+**Core rules**
+
+- `x := t` has one meaning: `let x where x = t; fix x`, a closed constant, so a wrong fact about x fails. A goal that names a term this way passes the name to its proof.
+- `use t for x` gives a witness for the goal's open x, as Lean's `use`; x's conditions at t become obligations. A block fact is applied with `with t for x` only; there is no positional `with t`.
+- `absurd` replaces the statement `false`. It says the whole context has no arrows left, closes any goal, and is proved by `absurd by P, not P`, as Lean's `absurd h hn`, or bare when obvious. `false` stays only as a Bool value.
+- A proof block is the one block that continues its goal's context, so it makes the goal's moves.
+- `return y` owes at most one y; the function is defined where one exists.
+- `B[x in S where C](t)` applies B to the whole family of values of `{ let x in S; C; return t }`.
+- `A; B`, `A, B` and a top-level `A and B` are the same: statement A, then statement B.
+- A line that ends in `where` or `,` continues on the next, so a long list of conditions takes one indented line each, with no `;`.
+- In a proof, a statement with no reason must follow in one obvious step; outside a proof, an assertion with no `by` is stated without proof.
+
+**Types and terms**
+
+- Restored from 0.2.0: the Bool cast through function results, `lambda e, d: t`, the Finset-to-Set cast and elements of a set used as the larger type, and pairs `(a, b)`. An ascription makes its type expected inside the term.
+- Parameters curry as in Lean: `f(a, b)` is `f(a)(b)`. N is cast to ENat. A Bool used as a proposition means `b = true`.
+- `Finset[a, b]` is `Finset[x : X where x = a or x = b](x)`, and `Set[a, b]` the same.
+- `inf` and `sup` in R owe a nonempty, bounded set.
+
+**Proofs**
+
+- `by unfold D` unfolds a definition; `by Name` cites a fact or proof. Named proofs may be cited before they are written.
+- `induction` may leave its motive unnamed, and works on a Finset as Lean's `Finset.induction`.
+- All proof keywords are listed in one place. A textbook gap is `by ?` with its source in a comment.
+
+**Examples and scope**
+
+- Prob and Integral are ordinary definitions over mathlib in the probability example; `Prob[S ~ D^m](φ)`, the probability over m independent draws from D, is sugar for Prob over the product measure, shown by one example; its details come in a later version. New short examples cover precedence, set operations by mathlib names, unbundled algebra (which assumes the group axioms and proves that a left inverse is a right one), pushing `not` through a block and logically equal lines that differ in meaning.
+- Layout: generics get their own paragraph in section 3, and section 4 is split into 4.1 Aggregates, 4.2 Sets, 4.3 Types, 4.4 Numbers and 4.5 Library names. Code blocks hold one snippet each, and long `where` lists are written one condition per line.
+- Building a full system adds recursion and user inductive types, user infix with structures, and a translator, all deferred.
+
 ## 0.2.0 (2026-11-25)
 
 0.2.0 is a rewrite. The spec is now short (about six pages), builds up in complexity, and shows technical detail through examples rather than rules. Changes from 0.1.2:
@@ -56,7 +91,7 @@ Changes to the Telescope spec, newest first. Each entry lists the changes from t
 
 **Theory and Lean**
 
-- Under the hood: a block says $\Gamma \vdash \varphi$. Each variable is a map $\Omega \to A$ from the combinations of values that $\Gamma$ generates, $\Gamma$ is a telescope in de Bruijn's sense, and $\Omega$ is an iterated $\Sigma$-type. A table relates each construct to type theory and to Lean, and a background note gives references.
+- Under the hood: a block says Γ⊢φΓ⊢φ. Each variable is a map Ω→AΩ→A from the combinations of values that ΓΓ generates, ΓΓ is a telescope in de Bruijn's sense, and ΩΩ is an iterated ΣΣ-type. A table relates each construct to type theory and to Lean, and a background note gives references.
 - Translation runs both ways, from Telescope to Lean and back, and an LLM may help in either direction without changing the meaning.
 
 **Scope**
@@ -67,7 +102,7 @@ Changes to the Telescope spec, newest first. Each entry lists the changes from t
 ## 0.1.2 (2026-11-24)
 
 - The spec is split into a core (sections 1 to 4) and advanced features (sections 5 to 8), followed by pseudocode, examples and the Lean connection.
-- A block is described as $\Gamma \vdash \varphi$. Statements are named by side: introductions, context propositions and fixes build the context, and asserted propositions and range assertions are the assertions. Propositions are open, closed or ground. A terms table is added (1.1).
+- A block is described as Γ⊢φΓ⊢φ. Statements are named by side: introductions, context propositions and fixes build the context, and asserted propositions and range assertions are the assertions. Propositions are open, closed or ground. A terms table is added (1.1).
 - The scope of a variable's values is renamed its range, a subset of its codomain. "Scope" now means name visibility only.
 - The rules are stated where they apply (1.1, 2.1, 3.3, 3.4, 5.1) instead of as a numbered list.
 - Zero-order statements are added (section 4): ground propositions, atoms as `Prop` variables, and bare range assertions for consistency.
