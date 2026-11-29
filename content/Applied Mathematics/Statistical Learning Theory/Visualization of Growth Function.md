@@ -1,8 +1,8 @@
-**Prerequisites:** [[Fundamental Theorem of Statistical Learning]]
+**Prerequisites:** [[Key Results in Statistical Learning]]
 
 ## Theoretical Background
 
-[[Fundamental Theorem of Statistical Learning]]에 의하면 어떤 가설 집합 $H$에 대해서도 다음과 같은 bounding 이 성립한다.
+[[Key Results in Statistical Learning]]에 의하면 어떤 가설 집합 $H$에 대해서도 다음과 같은 bounding 이 성립한다.
 
 ```telescope
 let fix X : Type
