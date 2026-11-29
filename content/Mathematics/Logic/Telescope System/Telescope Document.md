@@ -15,7 +15,7 @@ Part I is the language, for stating mathematics. Part II is the proof layer, for
 
 Each step adds one idea, shown on a proposition worth stating.
 
-### 1.1 Variables and conditions: √2
+### 1.1 Variables and conditions: $\sqrt{2}$
 
 ```telescope
 let x : R # an arrow from x to every real number
@@ -40,7 +40,7 @@ fix p # p is closed: its arrows can no longer change
 p mod 2 = 1 # false: the arrow p → 2 is left
 ```
 
-`fix p` **closes** p. From here on no statement can remove its arrows, so a proposition about closed variables becomes an **assertion**: it must hold along every arrow. This one fails at p → 2. The condition `p != 2`, written before `fix`, makes it true: ∀p. Prime(p) ∧ p ≠ 2 → p odd. The usual way to write that is `let fix p : N where Prime(p), p != 2`, which is sugar: `let fix x : T where C` is `let x : T; C; fix x`, and `,` separates conditions. A line that ends in `where` or `,` continues on the next, so a long list of conditions takes one indented line each, and the statement ends with the last one. Closing claims nothing about existence; with no arrows left, every assertion holds.
+`fix p` **closes** p. From here on no statement can remove its arrows, so a proposition about closed variables becomes an **assertion**: it must hold along every arrow. This one fails at $p \to 2$. The condition `p != 2`, written before `fix`, makes it true: $\forall p.\ \mathrm{Prime}(p) \land p \neq 2 \to p \text{ odd}$. The usual way to write that is `let fix p : N where Prime(p), p != 2`, which is sugar: `let fix x : T where C` is `let x : T; C; fix x`, and `,` separates conditions. A line that ends in `where` or `,` continues on the next, so a long list of conditions takes one indented line each, and the statement ends with the last one. Closing claims nothing about existence; with no arrows left, every assertion holds.
 
 ### 1.3 Order is meaning: infinitely many primes
 
@@ -57,9 +57,9 @@ p > n
 exists p # false: no prime exceeds every n
 ```
 
-The two blocks differ only in order, and the order of introduction is the order of choice. It helps to picture a game: closed variables are the opponent's moves, open ones are ours, and each move sees only the moves before it. In the first block the opponent chooses n and we answer with a prime above it, so every arrow of n keeps arrows of p: ∀n ∃p. p > n ∧ Prime(p), Euclid's theorem. In the second we must choose p before n is chosen, so `p > n` keeps only the primes that beat every n, and none is left: ∃p ∀n. p > n is false. A condition removes our choices, never the opponent's.
+The two blocks differ only in order, and the order of introduction is the order of choice. It helps to picture a game: closed variables are the opponent's moves, open ones are ours, and each move sees only the moves before it. In the first block the opponent chooses n and we answer with a prime above it, so every arrow of n keeps arrows of p: $\forall n\, \exists p.\ p > n \land \mathrm{Prime}(p)$, Euclid's theorem. In the second we must choose p before n is chosen, so `p > n` keeps only the primes that beat every n, and none is left: $\exists p\, \forall n.\ p > n$ is false. A condition removes our choices, never the opponent's.
 
-### 1.4 Blocks: the ε-δ limit
+### 1.4 Blocks: the $\varepsilon$-$\delta$ limit
 
 ```telescope
 let fix f : R -> R
@@ -70,7 +70,13 @@ let d : R where d > 0
 exists d
 ```
 
-Braces make a **block**: statements of its own that form one proposition, with variables that live only inside it. This block mentions d, the only open variable, so it is a condition on d. It keeps the d's that win whatever x the opponent picks inside, and since d is picked seeing e but not x, the result says that f tends to L at a: ∀e > 0 ∃d > 0 ∀x (0 < |x − a| < d → |f(x) − L| < e). Section 3 turns it into a function of f, a and L.
+Braces make a **block**: statements of its own that form one proposition, with variables that live only inside it. This block mentions d, the only open variable, so it is a condition on d. It keeps the d's that win whatever x the opponent picks inside, and since d is picked seeing e but not x, the result says that f tends to L at a:
+
+$$
+\forall e > 0\ \exists d > 0\ \forall x\ \bigl(0 < |x - a| < d \to |f(x) - L| < e\bigr)
+$$
+
+Section 3 turns it into a function of f, a and L.
 
 Moving one line changes the proposition, as moving words would in a textbook:
 
@@ -158,7 +164,7 @@ def sqrt(x : R) -> R {
 }
 ```
 
-For x ≥ 0 exactly one y is left. For x < 0 none is, so `sqrt(t)` is undefined there, and every use of it carries the obligation t ≥ 0; `1/x` needing `x != 0` is the same rule. Several values would make it ill-defined, so `return y` owes at most one y for each value of the context. A block without `return` always gives exactly one proposition, so it owes nothing.
+For $x \ge 0$ exactly one y is left. For $x < 0$ none is, so `sqrt(t)` is undefined there, and every use of it carries the obligation $t \ge 0$; `1/x` needing `x != 0` is the same rule. Several values would make it ill-defined, so `return y` owes at most one y for each value of the context. A block without `return` always gives exactly one proposition, so it owes nothing.
 
 Parameters in angle brackets are the ones the other parameters depend on, usually types, and they are inferred where the function is used:
 
@@ -203,7 +209,7 @@ A Finset is cast to a Set where a Set is expected. A value of a set used as a ty
 
 ### 4.4 Numbers
 
-N ⊂ Z ⊂ Q ⊂ R ⊂ C, cast upward automatically, and N is also cast to `ENat`, as in Lean. Types are never guessed: where nothing determines one, write it, as in `(card(S) : Q) / card(W)`. Arithmetic is `+ - * / ^`, `mod`, `|x|` and `divides(a, b)`, with `^` tightest. `/` is not defined on N or Z, and `a - b` on N needs `b <= a`.
+$N \subset Z \subset Q \subset R \subset C$, cast upward automatically, and N is also cast to `ENat`, as in Lean. Types are never guessed: where nothing determines one, write it, as in `(card(S) : Q) / card(W)`. Arithmetic is `+ - * / ^`, `mod`, `|x|` and `divides(a, b)`, with `^` tightest. `/` is not defined on N or Z, and `a - b` on N needs `b <= a`.
 
 ### 4.5 Library names
 
@@ -278,7 +284,7 @@ let L : R where SeqLimit(lambda (n : N) { return s(phi(n)) }, L)
 exists phi, L
 ```
 
-**Zorn's lemma.** A hypothesis that is itself a ∀∃ proposition is a block after `where`:
+**Zorn's lemma.** A hypothesis that is itself a $\forall\exists$ proposition is a block after `where`:
 
 ```telescope
 def HasUpperBound<X : Type>(le : X -> X -> Prop, C : Set(X)) {
@@ -297,7 +303,7 @@ let m : X where { let fix y : X where le(m, y); y = m }
 exists m
 ```
 
-**The mean value theorem**, with the derivative as a limit of a partial lambda, which is never used at h = 0 because Limit only looks where 0 < |h|:
+**The mean value theorem**, with the derivative as a limit of a partial lambda, which is never used at $h = 0$ because Limit only looks where $0 < |h|$:
 
 ```telescope
 def HasDeriv(f : R -> R, x : R, L : R) {
@@ -349,7 +355,7 @@ let fix t : R where t > 0
 Prob(P, Set[w : W where X(w) >= t](w)) <= Integral(P, X) / t
 ```
 
-`Prob[S ~ D^m](φ)` is the probability that φ holds for a sample S of m independent draws from D. It is sugar for Prob over the product measure, and later versions give the details:
+`Prob[S ~ D^m](φ)` is the probability that $\varphi$ holds for a sample S of m independent draws from D. It is sugar for Prob over the product measure, and later versions give the details:
 
 ```telescope
 let fix X : Type
@@ -370,7 +376,7 @@ fix A, B
 A and not B # A is the knight
 ```
 
-Premises are conditions, so `exists A, B` says they are consistent and `not exists A, B` that they are not. Premises, then `fix` and a conclusion, is an entailment, and `let fix A : Prop; A or not A` is a tautology. Order still matters: `let fix A : Prop; let B : Prop; B iff not A; exists B` is ∀A ∃B, the game of quantified Boolean formulas.
+Premises are conditions, so `exists A, B` says they are consistent and `not exists A, B` that they are not. Premises, then `fix` and a conclusion, is an entailment, and `let fix A : Prop; A or not A` is a tautology. Order still matters: `let fix A : Prop; let B : Prop; B iff not A; exists B` is $\forall A\, \exists B$, the game of quantified Boolean formulas.
 
 **Equal in logic, not in meaning.** Statements are judged one at a time (section 2), so two lines that logic calls equal can mean different things:
 
@@ -432,7 +438,7 @@ The goal is the proposition before `by`. Its shape says the next step, and each 
 | The goal says | The proof writes | Textbook |
 | --- | --- | --- |
 | `fix x`, or a block `{ let fix x …; φ }` | `fix x`: its conditions become facts | "Let x be arbitrary" |
-| `exists x` | `use t for x`: x's conditions at t become obligations | "Take x = t" |
+| `exists x` | `use t for x`: x's conditions at t become obligations | "Take $x = t$" |
 | `not exists x` | `fix x`, then reach `absurd` | "Suppose there were one" |
 | `unique x` | `use t for x`, then `fix` any other and show it equals t | "It exists, and any two agree" |
 | `if A then B` | `if A then { …; B }` | "Assume A" |
@@ -468,7 +474,7 @@ not exists f by {
 }
 ```
 
-`let fix d : A where f(d) = D; exists d by …` is ∃-elimination in Part I's own terms: take any d with f(d) = D, and show there is one. The `exists` statement is what lets facts about d serve a goal that does not mention d.
+`let fix d : A where f(d) = D; exists d by …` is $\exists$-elimination in Part I's own terms: take any d with $f(d) = D$, and show there is one. The `exists` statement is what lets facts about d serve a goal that does not mention d.
 
 **The diagonal argument.** Every sequence of binary sequences misses one. The goal is `exists x`, so the proof gives x and checks it. The proposition and its proof are named, as section 9 explains; the witness may also come last, since the goal is checked at the end of the block:
 
@@ -547,7 +553,7 @@ The proof's goal is the whole proposition, so it starts by fixing its variables.
 
 A block can stand as the proposition itself, with no name for it: `def addZero : { let fix n : N; n + 0 = n } by ?`.
 
-**The obligation of `return`.** A function that returns a variable owes at most one value. For y with y - 3 = x, any two agree:
+**The obligation of `return`.** A function that returns a variable owes at most one value. For y with $y - 3 = x$, any two agree:
 
 ```telescope
 { let fix x : R; let fix y, y2 : R where y - 3 = x, y2 - 3 = x; y = y2 } by {
@@ -586,7 +592,7 @@ exists p by {
 }
 ```
 
-**√2 is irrational**, as 1.1 with x = p/q:
+**$\sqrt{2}$ is irrational**, as 1.1 with $x = p/q$:
 
 ```telescope
 let p, q : N where q >= 1, p^2 = 2 * q^2
@@ -607,9 +613,9 @@ not exists p, q by {
 }
 ```
 
-"Obvious" means obvious to the checker: cancelling g² needs g ≠ 0, so if the checker misses it, add a line or `by lean { … }`.
+"Obvious" means obvious to the checker: cancelling $g^2$ needs $g \neq 0$, so if the checker misses it, add a line or `by lean { … }`.
 
-**Both directions.** A step sees through a definition, so the goal of `Even(n^2) by { … }` is the body of Even at n², and `use 2 * j^2 for k` answers it:
+**Both directions.** A step sees through a definition, so the goal of `Even(n^2) by { … }` is the body of Even at $n^2$, and `use 2 * j^2 for k` answers it:
 
 ```telescope
 def Even(n : N) { let k : N where n = 2 * k; exists k }
@@ -695,32 +701,32 @@ SauerBound(H, C) by ? # Sauer's lemma, UML Lemma 6.10
 
 ## 11. Under the hood
 
-**Contexts and factors.** The lines written so far form the context Γ, and a block says Γ ⊢ φ. Γ is a telescope in de Bruijn's sense: each type may mention the variables before it. Variables linked by a joint proposition or a dependent type generate their values together. Label each combination, so that each linked group has its own set of labels Ω, an iterated Σ-type, and each variable is a map Ω → A, a generalised element in category theory or a random variable on a sample space. An arrow x → a is the substitution \[x := a\]. An assertion φ is checked in its own factor, Γ\_C ⊢ φ. Weakening gives Γ ⊢ φ from it, but not the converse: strengthening drops a hypothesis only when it is inhabited, and an empty unrelated factor would make Γ ⊢ φ vacuous. Across factors, quantifiers commute. `absurd` is the one claim judged on the whole of Γ, which is empty when any factor is.
+**Contexts and factors.** The lines written so far form the context $\Gamma$, and a block says $\Gamma \vdash \varphi$. $\Gamma$ is a telescope in de Bruijn's sense: each type may mention the variables before it. Variables linked by a joint proposition or a dependent type generate their values together. Label each combination, so that each linked group has its own set of labels $\Omega$, an iterated $\Sigma$-type, and each variable is a map $\Omega \to A$, a generalised element in category theory or a random variable on a sample space. An arrow $x \to a$ is the substitution $[x := a]$. An assertion $\varphi$ is checked in its own factor, $\Gamma_C \vdash \varphi$. Weakening gives $\Gamma \vdash \varphi$ from it, but not the converse: strengthening drops a hypothesis only when it is inhabited, and an empty unrelated factor would make $\Gamma \vdash \varphi$ vacuous. Across factors, quantifiers commute. `absurd` is the one claim judged on the whole of $\Gamma$, which is empty when any factor is.
 
 **Games.** The game of 1.3 is Hintikka's game semantics: `fix` is the falsifier's move, an open variable the verifier's, and a proposition holds when the verifier has a winning strategy. A strategy for y is a Skolem function of the variables introduced before y, and a proof constructs one. With atoms of type `Prop`, this is the game that defines quantified Boolean formulas.
 
-**Propositions as types.** A proposition is a type in `Prop` and a proof is an element of it, so `P by p` is Γ ⊢ p : P, and `def name : P by { … }` is `x : T := t` with T a proposition. A theorem is a dependent function from its closed variables and their conditions to its conclusion, and `with t for x` applies it. Proofs are irrelevant to meaning, which is why a named proof may be cited before it is written.
+**Propositions as types.** A proposition is a type in `Prop` and a proof is an element of it, so `P by p` is $\Gamma \vdash p : P$, and `def name : P by { … }` is `x : T := t` with T a proposition. A theorem is a dependent function from its closed variables and their conditions to its conclusion, and `with t for x` applies it. Proofs are irrelevant to meaning, which is why a named proof may be cited before it is written.
 
 | Telescope | Theory | Lean |
 | --- | --- | --- |
-| `let x : T` | Judgement Γ ⊢ x : T | `(x : T)` |
-| A condition on an open x | Refinement type {x : A ∣ P x} | Hypothesis `(h : P x)` |
-| `fix x`, then φ | Π, right adjoint of weakening; ∀-introduction | `∀ x, P x → φ`; `intro x hx` |
-| `exists x`, `unique x` | Truncated Σ, left adjoint; ∃! | `∃ x, …`, `∃! x, …` |
+| `let x : T` | Judgement $\Gamma \vdash x : T$ | `(x : T)` |
+| A condition on an open x | Refinement type $\{x : A \mid P\,x\}$ | Hypothesis `(h : P x)` |
+| `fix x`, then $\varphi$ | $\Pi$, right adjoint of weakening; $\forall$-introduction | `∀ x, P x → φ`; `intro x hx` |
+| `exists x`, `unique x` | Truncated $\Sigma$, left adjoint; $\exists!$ | `∃ x, …`, `∃! x, …` |
 | `x := t` | A let-binding, a constant | `set x := t with hx` |
-| `let fix x where P; exists x by h` | ∃-elimination | `obtain ⟨x, hx⟩ := h` |
-| `with t for x` | ∀-elimination | `h t` |
-| `if K then { … }` | ⇒-introduction | `intro hK` |
-| `case P then { … }` | ∨-elimination | `rcases`, `by_cases` |
+| `let fix x where P; exists x by h` | $\exists$-elimination | `obtain ⟨x, hx⟩ := h` |
+| `with t for x` | $\forall$-elimination | `h t` |
+| `if K then { … }` | $\Rightarrow$-introduction | `intro hK` |
+| `case P then { … }` | $\lor$-elimination | `rcases`, `by_cases` |
 | `if not P then { …; absurd }` | Classical reductio | `by_contra` |
-| `def` without `return` | Predicate, λ-abstraction | `def Name … : Prop := …` |
+| `def` without `return` | Predicate, $\lambda$-abstraction | `def Name … : Prop := …` |
 | `def` with `return y` | Definite description, from at most one y | `def f … : T := …` |
 | `def name : P by { … }` | An element of P | `theorem name : P := by …` |
 | `Set[x : A where C](x)` | Comprehension | `{x : A ∣ C}` |
-| `use t for x` | ∃-introduction for the goal's variable | `use t`, `refine ⟨t, ?_⟩` |
-| `absurd by P, not P` | ⊥, from a fact and its negation | `absurd h hn` |
+| `use t for x` | $\exists$-introduction for the goal's variable | `use t`, `refine ⟨t, ?_⟩` |
+| `absurd by P, not P` | $\bot$, from a fact and its negation | `absurd h hn` |
 
-**Translation** is line by line and deterministic once the block is written: line order fixes the quantifiers, derived forms are expanded first, and Lean's kernel checks the result. Each partial operation emits an obligation, and the translator must not rely on Lean's total versions, in which 1/0 = 0, or a statement can become silently false. `x := t` is a closed variable with one arrow and compiles to `set x := t with hx`, so x = t is a fact. An LLM may help in either direction without changing the meaning.
+**Translation** is line by line and deterministic once the block is written: line order fixes the quantifiers, derived forms are expanded first, and Lean's kernel checks the result. Each partial operation emits an obligation, and the translator must not rely on Lean's total versions, in which $1/0 = 0$, or a statement can become silently false. `x := t` is a closed variable with one arrow and compiles to `set x := t with hx`, so $x = t$ is a fact. An LLM may help in either direction without changing the meaning.
 
 **Background.** Telescopes come from de Bruijn (1991) and Martin-Löf type theory (1984), quantifiers as adjoints from Lawvere (1969), game semantics from Hintikka (1973), and refinement types from work such as Liquid Haskell (2014). Mizar, Isabelle/Isar and Naproche are earlier readable formal languages; Telescope stays closer to a small programming language than to prose, so its order of statements is never ambiguous.
 
@@ -728,7 +734,7 @@ SauerBound(H, C) by ? # Sauer's lemma, UML Lemma 6.10
 
 0.3.0 fixes what propositions mean and how they are proved. A full system must also decide the following; where a likely answer is known, it is given.
 
-1. **Grammar and reading rules.** A formal grammar, the rules of sections 1 and 2 made exact for nested blocks and bound variables, and the dependency analysis that splits Γ into factors.
+1. **Grammar and reading rules.** A formal grammar, the rules of sections 1 and 2 made exact for nested blocks and bound variables, and the dependency analysis that splits $\Gamma$ into factors.
 2. **Types.** Inference, the upward casts of section 4, sets as domains (compiled to subtypes), and the rejection of undetermined types.
 3. **Definedness.** Each partial operation, such as `/`, `-` on N, `sqrt`, `card` (which needs `Finite`), `inf` and `sup` in R (which need a nonempty, bounded set; in ENat or ENNReal they need nothing), integrals and limits, emits an obligation.
 4. **Definitions.** Recursive definitions and user inductive types, which 0.3.0 omits, so Sauer's lemma stays `by ?`. Until then inductive types are imported from Lean by name, and `induction` covers N and Finset.
@@ -747,21 +753,21 @@ SauerBound(H, C) by ? # Sauer's lemma, UML Lemma 6.10
 | Condition | A statement about an open variable; it narrows that variable's arrows and never fails |
 | Assertion | A statement about closed variables only; it must hold along every arrow |
 | Claim | An assertion, or `exists`, `not exists` or `unique` about what is left |
-| Linked group | Variables joined by a statement that mentions them together, or by a dependent type; each group is judged apart (a factor of Γ) |
+| Linked group | Variables joined by a statement that mentions them together, or by a dependent type; each group is judged apart (a factor of $\Gamma$) |
 | The game | Closed variables are the opponent's moves, open ones ours, each made where introduced and seeing only earlier moves |
 | Block | Statements in braces forming one proposition: a function from its context to a proposition |
 | Statement | One line of code, as in a program; a semicolon separates statements written on one line |
 | Witness | Our move for an open variable in a proof, `use t for x` |
 | Goal, fact | In a proof, what is to be shown, and what is known |
-| Obligation | A fact a statement needs in order to be defined, such as t ≥ 0 for `sqrt(t)` |
+| Obligation | A fact a statement needs in order to be defined, such as $t \ge 0$ for `sqrt(t)` |
 | Absurd | The claim that the whole context has no arrows left; it closes any goal |
 
 | Written | Means |
 | --- | --- |
 | `let x : T`, `let x in S` | Introduce x with type T, or in the set S |
 | `S where C`, `;`, `,` | Separate statements |
-| `fix x`, `let fix x : T` | Close x (∀) |
-| `exists x`, `not exists x`, `unique x` | ∃, ¬∃, ∃! over what is left, for each value of what is closed above |
+| `fix x`, `let fix x : T` | Close x ($\forall$) |
+| `exists x`, `not exists x`, `unique x` | $\exists$, $\neg\exists$, $\exists!$ over what is left, for each value of what is closed above |
 | `{ … }` | A block, itself a proposition |
 | `def P(…) { … }` | A named proposition |
 | `def f(…) -> T { …; return t }` | A function giving a value; `return y` owes at most one y |

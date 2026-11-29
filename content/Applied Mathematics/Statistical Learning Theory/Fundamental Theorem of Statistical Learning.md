@@ -1,11 +1,10 @@
-**Prerequisites:** [[Telescope Document]] (Telescope 0.3.0, rev 454)
+**Prerequisites:** [[Telescope Document]] (Telescope 0.3.0)
 
-Every step answers one question: given accuracy e and sample size m, how likely is a bad sample?
-The answer is the right-hand side of the `Prob` line. Watch which variables it mentions as the conditions loosen.
+Every step answers one question: given accuracy $e$ and sample size $m$, how likely is a bad sample? The answer is the right-hand side of the `Prob` line. Watch which variables it mentions as the conditions loosen.
 
-`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `Prob[S ~ D^m](φ)` is the probability that φ holds for a sample S of m independent draws from D (spec §5).
+`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `Prob[S ~ D^m](φ)` is the probability that $\varphi$ holds for a sample $S$ of $m$ independent draws from $D$ (spec §5). In the formulas, $L_D(h)$ is `Error(D, h)`, $L_S(h)$ is `EmpError(S, h)` and $V_H(S)$ is `VersionSpace(H, S)`.
 
-## Step 1. One h
+## Step 1. One $h$
 
 ```telescope
 let fix X : Type
@@ -17,9 +16,9 @@ Prob[S ~ D^m](|EmpError(S, h) - Error(D, h)| > e)
   <= 2 * exp(-2 * e^2 * m) by ? # Hoeffding, UML Lemma 4.5
 ```
 
-The bound mentions only e and m, not D or h.
+Note that the bound mentions only $e$ and $m$, not $D$ or $h$.
 
-## Step 2. Bad h chosen after seeing S
+## Step 2. Bad $h$ chosen after seeing $S$
 
 ```telescope
 let fix X : Type
@@ -34,7 +33,7 @@ Prob[S ~ D^m]({
 }) = 1 by ? # UML §2.2.1; P has no atoms, so the m sample points have probability 0
 ```
 
-For hS the bad-sample probability is 1, for every m. Step 1's bound only covers an h fixed before S is drawn, so we need a bound that covers every h in H at once.
+For $h_S$ the bad-sample probability is $1$, for every $m$. Step 1's bound only covers an $h$ fixed before $S$ is drawn, so we need a bound that covers every $h \in H$ at once.
 
 From now on we use the following definition.
 
@@ -51,7 +50,7 @@ def Representative<X : Type, m : N>(
 }
 ```
 
-## Step 3. Finite H
+## Step 3. Finite $H$
 
 ```telescope
 let fix X : Type
@@ -63,11 +62,11 @@ Prob[S ~ D^m](not Representative(S, H, D, e))
   <= 2 * card(H) * exp(-2 * e^2 * m) by ? # Step 1 for each h, added up: UML Corollary 4.6
 ```
 
-Loosening h to H multiplies the bound by card(H). The bound still doesn't mention D, so one formula serves every distribution. This is what later lets a single sample size work without knowing D.
+Loosening $h$ to $H$ multiplies the bound by $|H|$. The bound still doesn't mention $D$, so one formula serves every distribution. This is what later lets a single sample size work without knowing $D$.
 
-## Step 4. Infinite H: count behaviours
+## Step 4. Infinite $H$: count behaviours
 
-A finite set of points C only sees what H does on C. Restricting H to C gives at most 2^card(C) functions, however large H is. Growth counts them for the worst C of size m.
+A finite set of points $C$ only sees what $H$ does on $C$. Restricting $H$ to $C$ gives at most $2^{|C|}$ functions, however large $H$ is. $\mathrm{Growth}$ counts them for the worst $C$ of size $m$.
 
 ```telescope
 # H seen only on C
@@ -81,7 +80,7 @@ def Growth<X : Type>(H : Set(X -> Bool), m : N) -> N {
 }
 ```
 
-Growth(H, m) <= 2^m always holds, and for finite H, Growth(H, m) <= card(H).
+$\mathrm{Growth}(H, m) \le 2^m$ always holds, and for finite $H$, $\mathrm{Growth}(H, m) \le |H|$.
 
 ```telescope
 let fix X : Type
@@ -94,11 +93,11 @@ Prob[S ~ D^m](not Representative(S, H, D, e))
   <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Vapnik and Chervonenkis 1971; UML Theorem 6.11
 ```
 
-card(H) becomes Growth(H, 2m). The count can now grow with m, so the bound goes to 0 only if the decay outruns it.
+$|H|$ becomes $\mathrm{Growth}(H, 2m)$. The count can now grow with $m$, so the bound goes to $0$ only if the decay outruns it.
 
 ## Step 5. Finite VC dimension
 
-H shatters C when it can produce every labelling of C. The VC dimension is the size of the largest set H can shatter.
+$H$ shatters $C$ when it can produce every labelling of $C$. The VC dimension is the size of the largest set $H$ can shatter.
 
 ```telescope
 # every labelling of C is produced by some h in H
@@ -112,7 +111,7 @@ def VCdim<X : Type>(H : Set(X -> Bool)) -> ENat {
 }
 ```
 
-So Growth(H, m) = 2^m for every m <= VCdim(H), and Sauer's lemma says the growth turns polynomial once m passes it.
+So $\mathrm{Growth}(H, m) = 2^m$ for every $m \le \mathrm{VCdim}(H)$, and Sauer's lemma says the growth turns polynomial once $m$ passes it.
 
 ```telescope
 let fix X : Type
@@ -127,7 +126,7 @@ Prob[S ~ D^m](not Representative(S, H, D, e))
   <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8)
 ```
 
-A polynomial count against exponential decay, so the bound goes to 0. d sets how long that takes.
+A polynomial count against exponential decay, so the bound goes to $0$ and $d$ sets how long that takes.
 
 ## Step 6. All functions
 
@@ -146,9 +145,9 @@ let D : Measure(X × Bool) where
 exists D by ? # No-Free-Lunch, UML Theorem 5.1
 ```
 
-At e = 1/8, the failure probability stays at least 1/7, for every m and every algorithm. Here D is a witness chosen after m and A, so it may depend on both.
+At $e = 1/8$, the failure probability stays at least $1/7$, for every $m$ and every algorithm. Here $D$ is a witness chosen after $m$ and $A$, so it may depend on both.
 
-## Step 7. Realizable D
+## Step 7. Realizable $D$
 
 ```telescope
 let fix X : Type
@@ -162,8 +161,7 @@ let fix m : N where m >= 1
 Prob[S ~ D^m]({ let h in VersionSpace(H, S) where Error(D, h) > e; exists h }) <= card(H) * exp(-e * m) by ? # UML Corollary 2.3
 ```
 
-Tightening D to realizable ones changes the exponent from e^2 to e.
-
+Tightening $D$ to realizable ones changes the exponent from $e^2$ to $e$.
 ## The Theorem
 
 ```telescope
@@ -174,31 +172,35 @@ UniformConvergence(H) iff ERMLearnsAgnostic(H) iff AgnosticPACLearnable(H)
   iff PACLearnable(H) iff ERMLearnsPAC(H) iff FiniteVCdim(H)
 ```
 
-| Step | condition | bound | → 0 as m grows? |
+| Step | condition | bound | $\to 0$ as $m$ grows? |
 |---|---|---|---|
-| 1 | one h | 2 exp(-2e²m) | yes |
-| 3 | finite H | 2 card(H) exp(-2e²m) | yes |
-| 4 | any H | 4 Growth(H, 2m) exp(-e²m/8) | depends on Growth |
-| 5 | VCdim d | 4 (2m + 1)^d exp(-e²m/8) | yes |
-| 6 | all functions | at least 1/7 at e = 1/8 | no |
-| 7 | realizable D, finite H | card(H) exp(-em) | yes, faster |
+| 1 | one $h$ | $2e^{-2e^2 m}$ | yes |
+| 3 | finite $H$ | $2\lvert H\rvert e^{-2e^2 m}$ | yes |
+| 4 | any $H$ | $4\,\mathrm{Growth}(H, 2m)\,e^{-e^2 m/8}$ | depends on $\mathrm{Growth}$ |
+| 5 | $\mathrm{VCdim}(H) = d$ | $4(2m+1)^d e^{-e^2 m/8}$ | yes |
+| 6 | all functions | at least $1/7$ at $e = 1/8$ | no |
+| 7 | realizable $D$, finite $H$ | $\lvert H\rvert e^{-em}$ | yes, faster |
 
 ## References
 
 **Step 1.** Ref: UML ch. 4 "Learning via Uniform Convergence", Lemma 4.5 (Hoeffding's Inequality).
 
 **Step 2.** Ref: UML ch. 2 "A Gentle Start", §2.2.1 "Something May Go Wrong – Overfitting".
-`Representative`: UML ch. 4, Definition 4.1 (ε-representative sample).
+`Representative`: UML ch. 4, Definition 4.1 ($\epsilon$-representative sample).
 
 **Step 3.** Ref: UML ch. 4, §4.2 "Finite Classes Are Agnostic PAC Learnable" (union bound + Lemma 4.5), Corollary 4.6.
 
-**Step 4.** `Restriction`: UML ch. 6 "The VC-Dimension", Definition 6.2 (restriction of H to C). `Growth`: Definition 6.9 (Growth Function).
+**Step 4.** `Restriction`: UML ch. 6 "The VC-Dimension", Definition 6.2 (restriction of $H$ to $C$). `Growth`: Definition 6.9 (Growth Function).
 Bound: Vapnik & Chervonenkis (1971), "On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities". UML proves the same idea in expectation form instead: §6.5.2, Theorem 6.11.
 
-**Step 5.** Ref: UML ch. 6 "The VC-Dimension": Definition 6.3 (Shattering), Definition 6.5 (VC-dimension), and §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles). The bound (2m + 1)^d is a looser form of Lemma 6.10.
+**Step 5.** Ref: UML ch. 6 "The VC-Dimension": Definition 6.3 (Shattering), Definition 6.5 (VC-dimension), and §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles). The bound $(2m+1)^d$ is a looser form of Lemma 6.10, since
 
-**Step 6.** Ref: UML ch. 5 "The Bias-Complexity Tradeoff", Theorem 5.1 (No-Free-Lunch) and Corollary 5.2. Growth(H, m) = 2^m: every C is shattered (Definition 6.3).
+$$
+\sum_{i=0}^{d} \binom{2m}{i} \le (2m + 1)^d.
+$$
 
-**Step 7.** Ref: UML ch. 2, §2.3.1 "Finite Hypothesis Classes", Corollary 2.3. The (1 - e)^m <= exp(-e m) step is in its proof.
+**Step 6.** Ref: UML ch. 5 "The Bias-Complexity Tradeoff", Theorem 5.1 (No-Free-Lunch) and Corollary 5.2. $\mathrm{Growth}(H, m) = 2^m$: every $C$ is shattered (Definition 6.3).
+
+**Step 7.** Ref: UML ch. 2, §2.3.1 "Finite Hypothesis Classes", Corollary 2.3. The step $(1 - e)^m \le e^{-em}$ is in its proof.
 
 **The Theorem.** Ref: UML ch. 6, §6.4, Theorem 6.7 (The Fundamental Theorem of Statistical Learning). Theorem 6.8 is the quantitative version.
