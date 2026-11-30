@@ -1,6 +1,6 @@
 **Prerequisites**: [[Basis and Coordinate]]
 
-벡터 공간의 기저를 정하면 벡터를 좌표 벡터 공간에서 표시할 수 있다. 그렇다면 서로 다른 기저를 통해 얻는 두 좌표 간에는 어떤 관계가 있을까? 
+벡터 공간의 기저를 정하면 벡터를 좌표 벡터 공간에서 표시할 수 있다. 그렇다면 서로 다른 기저를 통해 얻는 두 좌표 간에는 어떤 관계가 있을까?
 
 ## Linearity of Coordinate Mapping
 
@@ -41,8 +41,24 @@ $$
 여기서 행렬 $([b_1]_\mathcal{C} \ [b_2]_\mathcal{C} \ \cdots \ [b_n]_\mathcal{C})$을 $\mathcal{B}$에서 $\mathcal{C}$로 가는 change-of-coordinate matrix 라고 하며 다음과 같이 적는다.
 
 $$
-\underset{\mathcal{B} \to \mathcal{C}}{P} = ([b_1]_\mathcal{C} \ [b_2]_\mathcal{C} \ \cdots \ [b_n]_\mathcal{C})
+\underset{\mathcal{B} \to \mathcal{C}}{P} = ([b_1]_\mathcal{C} \ [b_2]_\mathcal{C} \ \cdots \ [b_n]_\mathcal{C}) \in F^{n \times n}
 $$
+
+## Change of Basis in Coordiante Space
+
+앞선 논의에서 $V = F^n$ 이라고 해 보자. Standard basis $\mathcal{E}_n = \{e_1, ..., e_n\}$의 원소 $e_i$는 다음과 같이 정의된다.
+
+$$
+(e_i)_j = 1\{i = j\}
+$$
+
+따라서 다음과 같은 유용한 사실이 성립한다.
+
+$$
+\underset{\mathcal{B} \to \mathcal{E}_n} P = (b_1 \ b_2 \ \cdots b_n) \in F^{n \times n}
+$$
+
+따라서 행렬 $B = (b_1 \ b_2 \ \cdots b_n)$가 coordinate space에서의 standard basis로의 change of basis임을 알 수 있다.
 
 ## References
 - David C. Lay, Linear Algebra and Its Applications (6th ed.), Pearson 

@@ -24,7 +24,7 @@ $$
 P^{-1}x = [x]_{\mathcal{P}}
 $$
 
-이제 Principal Component Analysis (PCA) 각각의 기저가 $X_i$의 variance를 설명하는 정규직교기저를 찾는 문제이다.
+이제 Principal Component Analysis (PCA)는 각각의 기저가 $X_i$의 variance를 설명하는 정규직교기저를 찾는 문제이다.
 
 **Question. PCA**
 Random variable $X_1, X_2, ..., X_n$가 $X_i \in R^p$이고 평균이 $0$인 독립항등분포를 따른다고 하자. 이제 어떤 orthonormal basis $\mathcal{P}$에 대하여 $Y_i = [X_i]_{\mathcal{P}}$라고 정의하자. $S_Y = diag(k_1, ..., k_n)$이고 $k_1 \geq k_2 \geq \cdots \geq k_p$이 되도록 하는 $\mathcal{P}$를 구하라.
