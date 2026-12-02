@@ -22,7 +22,6 @@ Note that the bound mentions only $e$ and $m$, not $D$ or $h$.
 
 ```telescope
 let fix X : Type
-# named mu, not P: a variable named P would hide the probability P[...]
 let fix mu : Measure(X) where IsProbabilityMeasure(mu), NoAtoms(mu)
 D := Measure.map(lambda (x : X) { return (x, true) }, mu) # every label is 1
 let fix m : N where m >= 1
