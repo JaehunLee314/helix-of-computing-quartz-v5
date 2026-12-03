@@ -1,18 +1,18 @@
-**Prerequisites:** [[Telescope Document]] (Telescope 0.3.0)
+**Prerequisites:** [[Telescope Document]] (Telescope 0.4.0)
 
-Every step answers one question: given accuracy $e$ and sample size $m$, how likely is a bad sample? The answer is the right-hand side of the `Prob` line. Watch which variables it mentions as the conditions loosen.
+Every step answers one question: given accuracy $e$ and sample size $m$, how likely is a bad sample? The answer is the right-hand side of the `P` line. Watch which variables it mentions as the conditions loosen.
 
-`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `Prob[S ~ D^m](φ)` is the probability that $\varphi$ holds for a sample $S$ of $m$ independent draws from $D$ (spec §5). In the formulas, $L_D(h)$ is `Error(D, h)`, $L_S(h)$ is `EmpError(S, h)` and $V_H(S)$ is `VersionSpace(H, S)`.
+`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `P[S ~ D^m](φ)` is the probability that $\varphi$ holds for a sample $S$ of $m$ independent draws from $D$ (spec §15). As in any aggregate, $S$ is bound inside the brackets. In the formulas, $L_D(h)$ is `Error(D, h)`, $L_S(h)$ is `EmpError(S, h)` and $V_H(S)$ is `VersionSpace(H, S)`.
 
 ## Step 1. One $h$
 
 ```telescope
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
-let fix h : X -> Bool # fixed before the sample is drawn
+let fix h : X -> Bool # S is bound inside P[...], so h cannot depend on it
 let fix e : R where e > 0
 let fix m : N where m >= 1
-Prob[S ~ D^m](|EmpError(S, h) - Error(D, h)| > e)
+P[S ~ D^m](|EmpError(S, h) - Error(D, h)| > e)
   <= 2 * exp(-2 * e^2 * m) by ? # Hoeffding, UML Lemma 4.5
 ```
 
@@ -22,24 +22,24 @@ Note that the bound mentions only $e$ and $m$, not $D$ or $h$.
 
 ```telescope
 let fix X : Type
-let fix P : Measure(X) where IsProbabilityMeasure(P), NoAtoms(P)
-D := Measure.map(lambda (x : X) { return (x, true) }, P) # every label is 1
+let fix mu : Measure(X) where IsProbabilityMeasure(mu), NoAtoms(mu)
+D := Measure.map(lambda (x : X) { return (x, true) }, mu) # every label is 1
 let fix m : N where m >= 1
-Prob[S ~ D^m]({
+P[S ~ D^m]({
   # 1 only on sample points; labels are ignored, which is fine because every label is 1
-  hS : X -> Bool := lambda (x : X) { let i : Fin(m) where S(i).1 = x; exists i }
+  hS := lambda (x : X) -> Bool { return { let i : Fin(m) where S(i).1 = x; exists i } }
   # perfect on S, wrong almost everywhere
   EmpError(S, hS) = 0 and Error(D, hS) = 1
-}) = 1 by ? # UML §2.2.1; P has no atoms, so the m sample points have probability 0
+}) = 1 by ? # UML §2.2.1; mu has no atoms, so the m sample points have probability 0
 ```
 
-For $h_S$ the bad-sample probability is $1$, for every $m$. Step 1's bound only covers an $h$ fixed before $S$ is drawn, so we need a bound that covers every $h \in H$ at once.
+For $h_S$ the bad-sample probability is $1$, for every $m$. $h_S$ is declared inside the event, below $S$, so it may depend on $S$. Step 1's bound only covers an $h$ fixed before $S$ is drawn, so we need a bound that covers every $h \in H$ at once.
 
 From now on we use the following definition.
 
 ```telescope
-# EmpError divides by m, so every use owes m != 0; no precondition is needed
-def Representative<X : Type, m : N>(
+# EmpError divides by m, so m carries the condition and every use owes m >= 1
+def Representative<X : Type, m : N where m >= 1>(
   S : (X × Bool)^m,
   H : Set(X -> Bool),
   D : Measure(X × Bool),
@@ -58,7 +58,7 @@ let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
 let fix H : Set(X -> Bool) where Finite(H), card(H) >= 1
 let fix e : R where e > 0
 let fix m : N where m >= 1
-Prob[S ~ D^m](not Representative(S, H, D, e))
+P[S ~ D^m](not Representative(S, H, D, e))
   <= 2 * card(H) * exp(-2 * e^2 * m) by ? # Step 1 for each h, added up: UML Corollary 4.6
 ```
 
@@ -66,17 +66,18 @@ Loosening $h$ to $H$ multiplies the bound by $|H|$. The bound still doesn't ment
 
 ## Step 4. Infinite $H$: count behaviours
 
-A finite set of points $C$ only sees what $H$ does on $C$. Restricting $H$ to $C$ gives at most $2^{|C|}$ functions, however large $H$ is. $\mathrm{Growth}$ counts them for the worst $C$ of size $m$.
+A finite set of points $C$ only sees what $H$ does on $C$. Restricting $H$ to $C$ gives at most $2^{|C|}$ functions, however large $H$ is. $\mathrm{Growth}$ counts them for the worst $C$ of size at most $m$. A larger $C$ never shows fewer behaviours, so this is the usual growth function whenever $X$ has at least $m$ points.
 
 ```telescope
 # H seen only on C
-def Restriction<X : Type>(H : Set(X -> Bool), C : Finset(X)) -> Set(C -> Bool) {
+def Restriction<X : Type>(H : Set(X -> Bool), C : Set(X) where Finite(C)) -> Set(C -> Bool) {
   return Set[h in H](lambda (c : C) { return h(c) })
 }
 
-# the most behaviours H shows on any m points
+# the most behaviours H shows on any at most m points
+# sup owes a nonempty collection bounded above: C = ∅ always qualifies, and every value is at most 2^m
 def Growth<X : Type>(H : Set(X -> Bool), m : N) -> N {
-  return sup[C : Finset(X) where card(C) = m](card(Restriction(H, C)))
+  return sup[C : Set(X) where Finite(C), card(C) <= m](card(Restriction(H, C)))
 }
 ```
 
@@ -89,7 +90,7 @@ let fix H : Set(X -> Bool)
 let fix e : R where e > 0
 let fix m : N where m >= 1
 # ghost sample: on 2m points, H acts like only Growth(H, 2m) functions
-Prob[S ~ D^m](not Representative(S, H, D, e))
+P[S ~ D^m](not Representative(S, H, D, e))
   <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Vapnik and Chervonenkis 1971; UML Theorem 6.11
 ```
 
@@ -101,13 +102,14 @@ $H$ shatters $C$ when it can produce every labelling of $C$. The VC dimension is
 
 ```telescope
 # every labelling of C is produced by some h in H
-def Shatters<X : Type>(H : Set(X -> Bool), C : Finset(X)) {
+def Shatters<X : Type>(H : Set(X -> Bool), C : Set(X) where Finite(C)) {
   card(Restriction(H, C)) = 2^card(C)
 }
 
-# ENat is mathlib's N with ∞ added: VCdim(H) = ∞ when H shatters arbitrarily large sets
-def VCdim<X : Type>(H : Set(X -> Bool)) -> ENat {
-  return sup[C : Finset(X) where Shatters(H, C)](card(C))
+# N ∪ {∞}: VCdim(H) = ∞ when H shatters arbitrarily large sets
+# sup is defined: C = ∅ is shattered, and N ∪ {∞} bounds every collection
+def VCdim<X : Type>(H : Set(X -> Bool)) -> N ∪ {∞} {
+  return sup[C : Set(X) where Finite(C), Shatters(H, C)](card(C))
 }
 ```
 
@@ -117,13 +119,16 @@ So $\mathrm{Growth}(H, m) = 2^m$ for every $m \le \mathrm{VCdim}(H)$, and Sauer'
 let fix X : Type
 let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
 let fix d : N
-let fix H : Set(X -> Bool) where VCdim(H) = d # N is cast to ENat, so VCdim(H) is finite
+let fix H : Set(X -> Bool) where VCdim(H) = d # compared in N ∪ {∞}, so VCdim(H) is finite
 let fix e : R where e > 0
 let fix m : N where m >= 1
-Growth(H, 2 * m) <= (2 * m + 1)^d by ? # Sauer's lemma, UML Lemma 6.10
-Prob[S ~ D^m](not Representative(S, H, D, e))
-  <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Step 4
-  <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8)
+P[S ~ D^m](not Representative(S, H, D, e))
+  <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8) by {
+  Growth(H, 2 * m) <= (2 * m + 1)^d by ? # Sauer's lemma, UML Lemma 6.10
+  P[S ~ D^m](not Representative(S, H, D, e))
+    <= 4 * Growth(H, 2 * m) * exp(-e^2 * m / 8) by ? # Step 4
+    <= 4 * (2 * m + 1)^d * exp(-e^2 * m / 8)
+}
 ```
 
 A polynomial count against exponential decay, so the bound goes to $0$ and $d$ sets how long that takes.
@@ -141,7 +146,7 @@ let fix m : N where m >= 1
 let fix A : (X × Bool)^m -> (X -> Bool)
 let D : Measure(X × Bool) where
   IsProbabilityMeasure(D),
-  Prob[S ~ D^m](Error(D, A(S)) >= 1/8) >= 1/7
+  P[S ~ D^m](Error(D, A(S)) >= 1/8) >= 1/7
 exists D by ? # No-Free-Lunch, UML Theorem 5.1
 ```
 
@@ -158,16 +163,19 @@ let fix D : Measure(X × Bool) where IsProbabilityMeasure(D), Realizable(H, D)
 let fix e : R where 0 < e < 1
 let fix m : N where m >= 1
 # one bad h survives m draws with probability (1 - e)^m <= exp(-e m)
-Prob[S ~ D^m]({ let h in VersionSpace(H, S) where Error(D, h) > e; exists h }) <= card(H) * exp(-e * m) by ? # UML Corollary 2.3
+P[S ~ D^m]({ let h in VersionSpace(H, S) where Error(D, h) > e; exists h })
+  <= card(H) * exp(-e * m) by ? # UML Corollary 2.3
 ```
 
 Tightening $D$ to realizable ones changes the exponent from $e^2$ to $e$.
+
 ## The Theorem
 
 ```telescope
 let fix X : Type
 # H nonempty: otherwise UniformConvergence(H) holds vacuously but no ERM rule exists
 let fix H : Set(X -> Bool) where { let h0 in H; exists h0 }
+# a chain of iff: every item is equivalent to every other
 UniformConvergence(H) iff ERMLearnsAgnostic(H) iff AgnosticPACLearnable(H)
   iff PACLearnable(H) iff ERMLearnsPAC(H) iff FiniteVCdim(H)
 ```

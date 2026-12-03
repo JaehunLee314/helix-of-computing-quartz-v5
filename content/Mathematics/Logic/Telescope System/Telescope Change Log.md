@@ -1,4 +1,65 @@
+# Telescope change log
+
 Changes to the Telescope spec, newest first. Each entry lists the changes from the version before it.
+
+## 0.4.0 (2026-12-02)
+
+0.4.0 is a rewrite around one picture, the variable tree. It keeps the insights of 0.3.0 but explains every rule with the tree, and treats Telescope as a language being designed, not implemented. Changes from 0.3.0:
+
+**Structure and purpose**
+
+- Four parts: I Core (sections 1–9), II Additional features (10–17), III Proof writing (18–23), IV Theoretical background (24–28), and a glossary. The change log is now a separate document.
+- The core uses only `let`, `fix`, statements, `;`, `exists`, `not exists`, `unique`, blocks and `lambda`. Lambda and scoping are part of the core; `let fix`, `where`, `,`, `:=` and `def` are shorthand introduced in Part II.
+- The goal is daily use: a cleaner version of one's own argument or a textbook's, without ambiguity. Any unambiguous mathematics may appear inside a statement, such as `f is continuous on [a, b]`; Telescope fixes only the structure around it.
+- Telescope no longer compiles to Lean. Lean appears only in section 28 as a mapping, and nothing in Parts I to III depends on it.
+
+**The variable tree**
+
+- A variable represents values. `x -> a` is a representation arrow, and choosing one is an application of x. The variable tree has one level per variable in the order of the `let`s, applications as nodes and dependencies as edges. The root is not an application.
+- `fix x` freezes x's level. Every statement acts through two moves: prune removes an unfixed application, and fail sends a failure up through frozen levels. A claim is false when a failure reaches the root. Section 24 gives the effect of each statement, including `not exists` and `unique`.
+- Variables never mentioned together live in separate trees and are judged apart, replacing 0.3.0's linked groups and factors.
+- `exists y` with nothing fixed above y prunes the unfixed applications above it that have no y below, and fails only at the root. Section 9 lists this as a common mistake when a `fix` is in the wrong place.
+- `absurd` now means the tree has no applications left.
+
+**Terms**
+
+- Statements are classified by kind (judgement or proposition) and by role (context statement or claim statement). A context statement belongs to a context, the collection of statements that defines a variable; a claim statement must hold.
+- Renamed from 0.3.0: condition → context statement; assertion → claim statement; arrow → representation arrow or application; open and closed → unfixed and fixed (frozen); linked group → tree.
+- A text can be false (a claim fails) or invalid (it has no meaning, like a type error). Part IV keeps the two apart.
+
+**New syntax**
+
+- `let y : T indep x where C` declares y after x without letting it depend on x. It may name several variables, and is allowed only when it amounts to a reordering of the `let`s, which rules out branching quantifiers and keeps Telescope first-order.
+
+**Removed or simplified**
+
+- The Lean-specific rules of 0.3.0 are gone from the spec: the Bool casts, currying, the ENat cast, `by lean { ... }`, and mathlib naming as a requirement. Numbers are written as a mathematician would, with a type written only where a reader could take it two ways.
+- `by unfold D` is now `by D`.
+- `Prob[S ~ D^m](φ)` and the measure-theoretic `Prob` and `Integral` definitions are no longer part of the spec; probability is written as on paper.
+- "Building a full system" is replaced by the open questions below.
+
+**Notation**
+
+- Code comments start with `#`, with a single space before it and no alignment.
+
+**Revisions after the newcomer test**
+
+- A block has a truth value at each application of the variables above it: it is false there when a failure inside reaches the block's root, and no failure crosses its boundary. `not`, `and`, `or` and `iff` combine these values (sections 7 and 24).
+- An unfixed variable declared in a block must be closed by `exists`, `not exists`, `unique` or `return`, or the text is invalid (section 7).
+- An unmet obligation makes a text invalid, not false. Parameters may carry `where`, as in `def mean(s : N -> R, n : N where n >= 1)`, and each use owes the condition. Standard functions carry their usual domain conditions, such as `sup` owing a nonempty, bounded set (section 13).
+- Probability and expectation are aggregates over a measure: `P[w ~ D](φ)` and `E[w ~ D](t)`, with samples `S ~ D^m`. Markov's inequality is rewritten in this form (sections 15 and 17).
+- Bool and Prop are different types. A proposition is cast to a Bool only where a function's type asks for one, as in `lambda (n : N) -> Bool { return ... }`. The diagonal proof is fixed to match (sections 15 and 19).
+- A set used as a type means its elements, and a structure its carrier. `let x in S` and `let fix x in S where C` are added to the shorthand table (sections 10 and 15).
+- Proofs: after `use`, the owed context statements are the next goals, in order, and obvious ones may be left out. `use s, t for x, y` gives several witnesses, a proof ends when its goal follows, and a chain of `iff` means all items are equivalent (sections 18 and 19).
+- Lines have no labels. A line is cited through its variable or as a named fact, `with` may reach variables inside the definitions a fact uses, and the texts of one document share their named facts (section 20).
+- Induction on a finite set is shown with an example, and `by computation` is added as a reason word (sections 21 and 22).
+- Small fixes: curried application (section 8), the number rule reads every number in the largest type its statement uses and includes $\mathbb{N} \cup \{\infty\}$, tuples `A^n` (section 15), informal content may not bind variables (section 16), Bolzano–Weierstrass in the gallery, and a list of reserved words in the glossary.
+- After the recheck: the closing rule covers only variables still unfixed at the end of a block. Each operation is read in the smallest number type that holds its operands, so $\mathbb{N} \cup \{\infty\}$ and $\mathbb{R}$ meet in the extended reals. A declared variable hides a standard name with the same spelling, such as P. A claim line needed later goes inside the proof block or becomes a named fact, and a step inside an aggregate may use a fact that holds for every value of its variable (sections 7, 15, 20, 21 and 24).
+
+**Open questions for 0.4.0**
+
+- With nothing fixed, `exists y` can prune variables above y and hide a misplaced `fix`. Should the docs forbid this pattern rather than warn about it?
+- An `exists` before any fix that empties a whole tree builds an inconsistent context. Is that invalid?
 
 ## 0.3.0 (2026-11-28)
 
@@ -91,7 +152,7 @@ Changes to the Telescope spec, newest first. Each entry lists the changes from t
 
 **Theory and Lean**
 
-- Under the hood: a block says Γ⊢φΓ⊢φ. Each variable is a map Ω→AΩ→A from the combinations of values that ΓΓ generates, ΓΓ is a telescope in de Bruijn's sense, and ΩΩ is an iterated ΣΣ-type. A table relates each construct to type theory and to Lean, and a background note gives references.
+- Under the hood: a block says $\Gamma \vdash \varphi$. Each variable is a map $\Omega \to A$ from the combinations of values that $\Gamma$ generates, $\Gamma$ is a telescope in de Bruijn's sense, and $\Omega$ is an iterated $\Sigma$-type. A table relates each construct to type theory and to Lean, and a background note gives references.
 - Translation runs both ways, from Telescope to Lean and back, and an LLM may help in either direction without changing the meaning.
 
 **Scope**
@@ -102,7 +163,7 @@ Changes to the Telescope spec, newest first. Each entry lists the changes from t
 ## 0.1.2 (2026-11-24)
 
 - The spec is split into a core (sections 1 to 4) and advanced features (sections 5 to 8), followed by pseudocode, examples and the Lean connection.
-- A block is described as Γ⊢φΓ⊢φ. Statements are named by side: introductions, context propositions and fixes build the context, and asserted propositions and range assertions are the assertions. Propositions are open, closed or ground. A terms table is added (1.1).
+- A block is described as $\Gamma \vdash \varphi$. Statements are named by side: introductions, context propositions and fixes build the context, and asserted propositions and range assertions are the assertions. Propositions are open, closed or ground. A terms table is added (1.1).
 - The scope of a variable's values is renamed its range, a subset of its codomain. "Scope" now means name visibility only.
 - The rules are stated where they apply (1.1, 2.1, 3.3, 3.4, 5.1) instead of as a numbered list.
 - Zero-order statements are added (section 4): ground propositions, atoms as `Prop` variables, and bare range assertions for consistency.
