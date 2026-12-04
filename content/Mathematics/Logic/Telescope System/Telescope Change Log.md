@@ -2,6 +2,40 @@
 
 Changes to the Telescope spec, newest first. Each entry lists the changes from the version before it.
 
+## 0.4.1 (2026-12-04)
+
+A small release from the Yoneda test and daily use. Changes from 0.4.0:
+
+**Notation**
+
+- `x := t` is now `let x := t`, so a name is always introduced with `let`, like any other declaration. `def Name(params) { body }` means `let Name := lambda (params) { body }`. This breaks 0.4.0 texts, and the spec, the SLT text and the Yoneda text are updated (section 12).
+- Code is plain ASCII. A symbol is written as its LaTeX name without the backslash: `circ`, `times`, `cup`, `infty`, `emptyset`, and in the same way for any other symbol. These names are reserved. Math in prose keeps its symbols (section 15).
+- Composition is `g circ f`, "first f, then g". `;` separates statements and never composes (section 15).
+- `let a(n : N) := t` names a function by its formula, as a `def` with `return t`, and `a_n` means `a(n)`, with `a_(n + 1)` for a longer index. An underscore is never part of a name (section 12).
+
+**Types and definitions**
+
+- Dependent function types: `(x : A) -> B(x)`, and a lambda or `def` may name a value type that mentions its parameters (section 15).
+- A value body may contain claim lines before `return`. They are facts for the lines below, so an obligation can cite its reason (section 13).
+- Parts form a structure through a predicate on the parts, such as `IsFunctor(Fob, Fmor)` (section 15).
+- A document may fix its own notation for names its field uses differently, in a notation paragraph at the top (section 15).
+
+**Clarifications**
+
+- In `let fix x, y : T where C`, C comes after both declarations and may mention either (section 10).
+- `with r for a, d for b` substitutes all at once (section 20).
+
+**Considered and left out**
+
+- `such that` and `s.t.` as other spellings of `where`. `s.t` would clash with component access.
+- A rule for the category of sets. Category theory stays out of the spec, and a document names it in its own notation paragraph.
+
+**Open questions for 0.5.0**
+
+- A constructor syntax for structures, such as `Functor(ob: ..., mor: ...)`.
+- Whether `with` may instantiate a variable that a `def` captured, so that shared `let fix` lines can serve several named facts.
+- The two open questions of 0.4.0, about `exists` before any `fix`, are still open.
+
 ## 0.4.0 (2026-12-02)
 
 0.4.0 is a rewrite around one picture, the variable tree. It keeps the insights of 0.3.0 but explains every rule with the tree, and treats Telescope as a language being designed, not implemented. Changes from 0.3.0:
