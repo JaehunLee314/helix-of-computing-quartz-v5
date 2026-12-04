@@ -1,14 +1,14 @@
-**Prerequisites:** [[Telescope Document]] (Telescope 0.4.0)
+**Prerequisites:** [[Telescope Document]] (Telescope 0.4.1)
 
 Every step answers one question: given accuracy $e$ and sample size $m$, how likely is a bad sample? The answer is the right-hand side of the `P` line. Watch which variables it mentions as the conditions loosen.
 
-`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `P[S ~ D^m](φ)` is the probability that $\varphi$ holds for a sample $S$ of $m$ independent draws from $D$ (spec §15). As in any aggregate, $S$ is bound inside the brackets. In the formulas, $L_D(h)$ is `Error(D, h)`, $L_S(h)$ is `EmpError(S, h)` and $V_H(S)$ is `VersionSpace(H, S)`.
+`Error`, `EmpError`, `Realizable`, `VersionSpace` and the six predicates of the theorem are defined same as the textbook. `P[S ~ D^m](phi)` is the probability that $\varphi$ holds for a sample $S$ of $m$ independent draws from $D$ (spec §15). As in any aggregate, $S$ is bound inside the brackets. In the formulas, $L_D(h)$ is `Error(D, h)`, $L_S(h)$ is `EmpError(S, h)` and $V_H(S)$ is `VersionSpace(H, S)`.
 
 ## Step 1. One $h$
 
 ```telescope
 let fix X : Type
-let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
+let fix D : Measure(X times Bool) where IsProbabilityMeasure(D)
 let fix h : X -> Bool # S is bound inside P[...], so h cannot depend on it
 let fix e : R where e > 0
 let fix m : N where m >= 1
@@ -22,12 +22,13 @@ Note that the bound mentions only $e$ and $m$, not $D$ or $h$.
 
 ```telescope
 let fix X : Type
+# named mu, not P: a variable named P would hide the probability P[...]
 let fix mu : Measure(X) where IsProbabilityMeasure(mu), NoAtoms(mu)
-D := Measure.map(lambda (x : X) { return (x, true) }, mu) # every label is 1
+let D := Measure.map(lambda (x : X) { return (x, true) }, mu) # every label is 1
 let fix m : N where m >= 1
 P[S ~ D^m]({
   # 1 only on sample points; labels are ignored, which is fine because every label is 1
-  hS := lambda (x : X) -> Bool { return { let i : Fin(m) where S(i).1 = x; exists i } }
+  let hS := lambda (x : X) -> Bool { return { let i : Fin(m) where S(i).1 = x; exists i } }
   # perfect on S, wrong almost everywhere
   EmpError(S, hS) = 0 and Error(D, hS) = 1
 }) = 1 by ? # UML §2.2.1; mu has no atoms, so the m sample points have probability 0
@@ -40,9 +41,9 @@ From now on we use the following definition.
 ```telescope
 # EmpError divides by m, so m carries the condition and every use owes m >= 1
 def Representative<X : Type, m : N where m >= 1>(
-  S : (X × Bool)^m,
+  S : (X times Bool)^m,
   H : Set(X -> Bool),
-  D : Measure(X × Bool),
+  D : Measure(X times Bool),
   e : R
 ) {
   let fix h in H
@@ -54,7 +55,7 @@ def Representative<X : Type, m : N where m >= 1>(
 
 ```telescope
 let fix X : Type
-let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
+let fix D : Measure(X times Bool) where IsProbabilityMeasure(D)
 let fix H : Set(X -> Bool) where Finite(H), card(H) >= 1
 let fix e : R where e > 0
 let fix m : N where m >= 1
@@ -75,7 +76,7 @@ def Restriction<X : Type>(H : Set(X -> Bool), C : Set(X) where Finite(C)) -> Set
 }
 
 # the most behaviours H shows on any at most m points
-# sup owes a nonempty collection bounded above: C = ∅ always qualifies, and every value is at most 2^m
+# sup owes a nonempty collection bounded above: C = emptyset always qualifies, and every value is at most 2^m
 def Growth<X : Type>(H : Set(X -> Bool), m : N) -> N {
   return sup[C : Set(X) where Finite(C), card(C) <= m](card(Restriction(H, C)))
 }
@@ -85,7 +86,7 @@ $\mathrm{Growth}(H, m) \le 2^m$ always holds, and for finite $H$, $\mathrm{Growt
 
 ```telescope
 let fix X : Type
-let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
+let fix D : Measure(X times Bool) where IsProbabilityMeasure(D)
 let fix H : Set(X -> Bool)
 let fix e : R where e > 0
 let fix m : N where m >= 1
@@ -106,9 +107,9 @@ def Shatters<X : Type>(H : Set(X -> Bool), C : Set(X) where Finite(C)) {
   card(Restriction(H, C)) = 2^card(C)
 }
 
-# N ∪ {∞}: VCdim(H) = ∞ when H shatters arbitrarily large sets
-# sup is defined: C = ∅ is shattered, and N ∪ {∞} bounds every collection
-def VCdim<X : Type>(H : Set(X -> Bool)) -> N ∪ {∞} {
+# N cup {infty}: VCdim(H) = infty when H shatters arbitrarily large sets
+# sup is defined: C = emptyset is shattered, and N cup {infty} bounds every collection
+def VCdim<X : Type>(H : Set(X -> Bool)) -> N cup {infty} {
   return sup[C : Set(X) where Finite(C), Shatters(H, C)](card(C))
 }
 ```
@@ -117,9 +118,9 @@ So $\mathrm{Growth}(H, m) = 2^m$ for every $m \le \mathrm{VCdim}(H)$, and Sauer'
 
 ```telescope
 let fix X : Type
-let fix D : Measure(X × Bool) where IsProbabilityMeasure(D)
+let fix D : Measure(X times Bool) where IsProbabilityMeasure(D)
 let fix d : N
-let fix H : Set(X -> Bool) where VCdim(H) = d # compared in N ∪ {∞}, so VCdim(H) is finite
+let fix H : Set(X -> Bool) where VCdim(H) = d # compared in N cup {infty}, so VCdim(H) is finite
 let fix e : R where e > 0
 let fix m : N where m >= 1
 P[S ~ D^m](not Representative(S, H, D, e))
@@ -137,14 +138,14 @@ A polynomial count against exponential decay, so the bound goes to $0$ and $d$ s
 
 ```telescope
 let fix X : Type where Infinite(X)
-H := Set[h : X -> Bool](h)
+let H := Set[h : X -> Bool](h)
 # Growth(H, 2m) = 4^m, so Step 4 gives 4 * 4^m * exp(-e^2 * m / 8)
 #   = 4 * exp(m * (log(4) - e^2 / 8)), which grows with m: no information
 
 # No Free Lunch: no better bound exists
 let fix m : N where m >= 1
-let fix A : (X × Bool)^m -> (X -> Bool)
-let D : Measure(X × Bool) where
+let fix A : (X times Bool)^m -> (X -> Bool)
+let D : Measure(X times Bool) where
   IsProbabilityMeasure(D),
   P[S ~ D^m](Error(D, A(S)) >= 1/8) >= 1/7
 exists D by ? # No-Free-Lunch, UML Theorem 5.1
@@ -159,7 +160,7 @@ let fix X : Type
 let fix H : Set(X -> Bool) where Finite(H), card(H) >= 1
 # D moved below H: Realizable(H, D) mentions H, so H must come first
 # both lines are fixed, so the move changes nothing else
-let fix D : Measure(X × Bool) where IsProbabilityMeasure(D), Realizable(H, D)
+let fix D : Measure(X times Bool) where IsProbabilityMeasure(D), Realizable(H, D)
 let fix e : R where 0 < e < 1
 let fix m : N where m >= 1
 # one bad h survives m draws with probability (1 - e)^m <= exp(-e m)
