@@ -1,4 +1,6 @@
-*Telescope 0.4.0*
+*Telescope 0.4.1*
+
+## Introduction
 
 Telescope is a way of writing mathematics so that nothing about its structure is left for the reader to guess: which variables are fixed, what depends on what, and which lines are assumptions and which are claims. It is meant for daily work. Use it to write a cleaner version of your own argument, or to rewrite a textbook proof until you are sure what it says.
 
@@ -25,7 +27,7 @@ A **variable** is a name that can represent objects of some type. `let` introduc
 let x : R
 ```
 
-Picture x with an arrow to every real number it could stand for: `x -> 0`, `x -> 1.5`, `x -> √2`, and so on. Each such arrow is a **representation arrow**, and choosing one is an **application** of x.
+Picture x with an arrow to every real number it could stand for: `x -> 0`, `x -> 1.5`, `x -> sqrt(2)`, and so on. Each such arrow is a **representation arrow**, and choosing one is an **application** of x.
 
 A second variable adds a second level. Under every application of x hang all the applications of y:
 
@@ -366,6 +368,8 @@ Three shorthands cover most of the typing in Part I:
 | `let x in S` | `let x : A; x in S`, with A the type of S's elements |
 | `let fix x in S where C` | `let x : A; x in S; C; fix x` |
 
+Several variables share one `where`: `let fix x, y : T where C` means `let x : T; let y : T; C; fix x; fix y`, so C comes after both declarations and may mention either.
+
 In `let fix x : T where C`, the `where` part comes **before** the fix. That is what you almost always want: C says which x you are talking about. Fixing first would turn C into a claim about every x in T.
 
 A line that ends in `where` or `,` continues on the next, so a long list of context statements takes one indented line each. The odd primes and the limit from Part I become:
@@ -410,18 +414,28 @@ let w indep x, y
 
 Part IV explains why: this is a branching quantifier, and it would take Telescope beyond first-order logic.
 
-### 12. Naming: `:=` and `def`
+### 12. Naming: `let :=` and `def`
 
-Section 8 named a lambda by giving a variable exactly one application. `:=` does that in one line:
+Section 8 named a lambda by giving a variable exactly one application. `let x := t` does that in one line:
 
 | Write | Means |
 | --- | --- |
-| `x := t` | `let x where x = t; fix x` |
-| `x : T := t` | `let x : T where x = t; fix x` |
-| `def Name(params) { body }` | `Name := lambda (params) { body }` |
-| `def Name { body }` | `Name := lambda () { body }`, used without parentheses |
+| `let x := t` | `let x where x = t; fix x` |
+| `let x : T := t` | `let x : T where x = t; fix x` |
+| `def Name(params) { body }` | `let Name := lambda (params) { body }` |
+| `def Name { body }` | `let Name := lambda () { body }`, used without parentheses |
+| `let a(x : A) := t` | `def a(x : A) { return t }` |
+| `let a(x : A) : T := t` | `def a(x : A) -> T { return t }` |
 
-A name is a fixed variable with one application, so it is a constant, and a wrong claim about it is false like any other. A `def` captures the context around it, just as a block does.
+A name is a fixed variable with one application, so it is a constant, and a wrong claim about it is false like any other. `let x := t` starts with `let` like every other declaration, so a bare `x := t` never introduces a name. A `def` captures the context around it, just as a block does.
+
+**Sequences.** The last two rows name a function by its formula, as in "let $a_n = n^2 + 1$". Write the parameter's type in the parentheses, so the reader knows what n ranges over. In a statement, `a_n` means `a(n)`, and a longer index takes parentheses, as in `a_(n + 1)`. So an underscore is never part of a name.
+
+```
+let a(n : N) : R := 1 / (n + 1)
+let fix n : N
+a_(n + 1) < a_n # the same as a(n + 1) < a(n)
+```
 
 A `def` without `return` is a predicate:
 
@@ -466,6 +480,15 @@ sqrt(t)^2 = t
 ```
 
 A block without `return` owes nothing for its own result, but the uses inside it still carry their obligations.
+
+**Facts before `return`.** A value body may contain claim lines before `return`. Each becomes a fact for the lines below it, so an obligation that does not follow from the context can cite its reason there:
+
+```
+def inv<A : Type, B : Type>(f : A -> B where Injective(f), Surjective(f)) -> (B -> A) {
+  Bijective(f) by f # injective and surjective
+  return inverse(f) # inverse owes Bijective(f), the line above
+}
+```
 
 **An unmet obligation makes a text invalid.** Each obligation must follow from the lines above the use, context statements included. If it does not, the text is not false but invalid (section 26): it says nothing at all.
 
@@ -517,7 +540,7 @@ card(Set[s : Perm(Fin(n)) where Derangement(s)](s))
 
 `B[x in S where C](t)` builds the tree of `let x in S; C`, collects the value of t at every application left, and applies B to the collection: a multiset for `sum` and `prod`, a set for `Set`. The variable is bound. It lives only inside the brackets and is not a level of the outer tree, so with n fixed, `2 * sum[i in 1...n](i) = n * (n + 1)` is a claim about n alone. `a...b` is the integers from a to b.
 
-**Probability** uses the same brackets, with a measure in place of the collection. `P[w ~ D](φ)` is the probability that $\varphi$ holds when w is drawn from D, and `E[w ~ D](t)` is the expected value of t. As in any aggregate, w is bound inside the brackets. A sample of m independent draws is `S ~ D^m`:
+**Probability** uses the same brackets, with a measure in place of the collection. `P[w ~ D](phi)` is the probability that $\varphi$ holds when w is drawn from D, and `E[w ~ D](t)` is the expected value of t. As in any aggregate, w is bound inside the brackets. A sample of m independent draws is `S ~ D^m`:
 
 ```
 P[w ~ D](X(w) >= t) # the probability that X is at least t
@@ -533,15 +556,37 @@ Plain `E[X]` and `P(X >= t)` hide which variable is drawn, so Telescope does not
 
 ```
 let fix s : N -> R
-pos := lambda (n : N) -> Bool { return s(n) > 0 } # a sequence of bits
+let pos := lambda (n : N) -> Bool { return s(n) > 0 } # a sequence of bits
 let fix n : N where pos(n) = true # a Bool is compared, not asserted
 ```
 
 **Numbers.** Write numbers as a mathematician would. $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \subset \mathbb{C}$, and each operation is read in the smallest of these types that holds its operands and in which the operation is defined. So with z : C, `|z| < 1` compares two reals, and `n / 2` with n : N is read in Q. The tower also includes the standard completions, such as $\mathbb{N} \cup \{\infty\}$ and the extended reals, so comparing a value in $\mathbb{N} \cup \{\infty\}$ with a real is read in the extended reals. Where a reader could take a type two ways, write it, as in `(card(S) : Q) / card(W)`.
 
-**Names.** A name not defined in the text, such as `Perm`, `gcd` or `Continuous`, means what it means in standard mathematics. A declared variable hides a standard name with the same spelling: after `let fix P : N -> Prop`, P(3) applies that predicate, not a probability.
+**Names.** A name not defined in the text, such as `Perm`, `gcd` or `Continuous`, means what it means in standard mathematics. A declared variable hides a standard name with the same spelling: after `let fix P : N -> Prop`, P(3) applies that predicate, not a probability. A document may fix its own notation for names its field uses differently, in a notation paragraph at the top. That notation holds for the whole document.
 
-**Tuples.** `A^n` is `Fin(n) -> A`, a tuple indexed from $0$ to $n - 1$, so `p : V^(k + 1)` has entries $p(0)$ to $p(k)$. A pair `z : A × B` has components z.1 and z.2. Where `R^n` is meant as a vector space, it is the same set with its usual structure.
+**Structures from parts.** To say that some parts form a structure, state a predicate on the parts, as with `IsProbabilityMeasure(D)`. For example, `IsFunctor(Fob, Fmor)` says that a map on objects and a map on morphisms form a functor. Such a predicate means what it means in standard mathematics, or is defined in the text.
+
+**Symbols.** Code is plain ASCII. A symbol is written as its LaTeX name without the backslash: `circ`, `times`, `cup`, `infty` and `emptyset`, and in the same way for any other symbol, such as `cap` or `subseteq`. Comparisons and arrows keep their ASCII forms: `<=`, `>=`, `!=` and `->`. Math in prose, between dollar signs, keeps its usual symbols.
+
+```
+let fix z : R times R # a pair
+let fix S, T : Set(N)
+card(S cup T) <= card(S) + card(T)
+let fix k : N cup {infty} where k != infty # a finite value of N cup {infty}
+```
+
+**Composition** is `g circ f`, "first f, then g", so `(g circ f)(x)` is `g(f(x))`. A source that writes the diagrammatic $f ; g$ must be reversed when transcribed, because `;` separates statements and never composes.
+
+**Dependent functions.** `(x : A) -> B(x)` is the type of functions whose value at x lies in B(x), the $\Pi$ type of section 27. A lambda or `def` may name a value type that mentions its parameters:
+
+```
+# for each n, the vector (0, 1, ..., n - 1) in R^n
+let v : (n : N) -> R^n := lambda (n : N) -> R^n { return lambda (i : Fin(n)) -> R { return i } }
+```
+
+When B does not depend on x, `(x : A) -> B` is the plain `A -> B`.
+
+**Tuples.** `A^n` is `Fin(n) -> A`, a tuple indexed from $0$ to $n - 1$, so `p : V^(k + 1)` has entries $p(0)$ to $p(k)$. A pair `z : A times B` has components z.1 and z.2. Where `R^n` is meant as a vector space, it is the same set with its usual structure.
 
 ### 16. Drafting first
 
@@ -600,7 +645,7 @@ exists p, q
 ```
 let fix s : N -> R where s is bounded
 let phi : N -> N where phi is strictly increasing
-let L : R where s ∘ phi tends to L
+let L : R where s circ phi tends to L
 exists phi, L
 ```
 
@@ -701,7 +746,7 @@ The goal is the proposition before `by`. Its shape says what to write next, and 
 
 | The goal says | The proof writes | In the tree | Textbook |
 | --- | --- | --- | --- |
-| `fix x`, or a block `{ let fix x ...; φ }` | `fix x` | Take an arbitrary frozen application; its context statements become facts | "Let x be arbitrary" |
+| `fix x`, or a block `{ let fix x ...; phi }` | `fix x` | Take an arbitrary frozen application; its context statements become facts | "Let x be arbitrary" |
 | `exists x` | `use t for x` | Keep the application `x -> t`; x's context statements at t become things to prove | "Take x = t" |
 | `not exists x` | `fix x`, then reach `absurd` | Show every application of x is removed | "Suppose there were one" |
 | `unique x` | `use t for x`, then fix any other and show it equals t | Exactly one application is left | "It exists, and any two agree" |
@@ -719,7 +764,7 @@ let fix A : Type
 let f : A -> Set(A) where Surjective(f)
 not exists f by {
   fix f # Surjective(f) is now a fact
-  D := Set[a : A where not (a in f(a))](a) # the diagonal set
+  let D := Set[a : A where not (a in f(a))](a) # the diagonal set
   let fix d : A where f(d) = D; exists d by Surjective(f) with D for b
   d in D iff not (d in f(d)) by D
     iff not (d in D) by d
@@ -764,12 +809,12 @@ The goal says what to do next; the facts say what you have. Facts are everything
 | A fact says | Use it with | Textbook |
 | --- | --- | --- |
 | `let x where P; exists x` | `let fix x where P; exists x by fact` | "Let x be such an element" |
-| `{ let fix x ...; φ }` | `by fact with t for x`, or just `by fact` | "Applying it to t" |
+| `{ let fix x ...; phi }` | `by fact with t for x`, or just `by fact` | "Applying it to t" |
 | `A or B` | `case A then { ... }`, `case B then { ... }` | "In the first case" |
 | `if A then B`, and A | write B |  |
 | `P` and `not P` | `absurd by P, not P` | "A contradiction" |
 
-`with t for x` uses a block fact at the application `x -> t`. It names the variable, so the order does not matter, and the fact's context statements at t become things to prove. Citing a name cites what is known about it: `by D` unfolds the definition of D, and `by d` cites the context statements of d.
+`with t for x` uses a block fact at the application `x -> t`. It names the variable, so the order does not matter. The fact's context statements at t become things to prove. Several substitutions happen at once: in `with r for a, d for b`, a value given for one variable is never substituted again for another. Citing a name cites what is known about it: `by D` unfolds the definition of D, and `by d` cites the context statements of d.
 
 Lines have no labels. To cite a line, cite the variable it is about, as `by d` and `by K1` do. A claim line is about no single variable, so a claim you need later is either written inside the proof block, where it becomes a fact, or made a named fact with `def name : P by { ... }` (section 23). `with` may name any variable of a fact, including one inside a definition the fact uses: `by SeqLimit(s, L) with e/2 for e` in section 23 reaches the e inside `SeqLimit`. The texts of one document share their definitions and named facts.
 
@@ -829,13 +874,13 @@ The statement being proved need not be named: it is the goal with n left open. T
 let fix A : Type
 let fix S : Set(A) where S is finite
 card(Set(S)) = 2^card(S) by induction S { # Set(S): the subsets of S
-  card(Set(∅)) = 1 # the only subset of ∅ is ∅
+  card(Set(emptyset)) = 1 # the only subset of emptyset is emptyset
     = 2^0
   fix T, a # a finite T, and an a not in T
   if card(Set(T)) = 2^card(T) then {
-    card(Set(T ∪ {a})) = 2 * card(Set(T)) # each subset of T, with or without a
+    card(Set(T cup {a})) = 2 * card(Set(T)) # each subset of T, with or without a
       = 2^(card(T) + 1)
-      = 2^card(T ∪ {a}) # a is not in T
+      = 2^card(T cup {a}) # a is not in T
   }
 }
 ```
@@ -890,7 +935,7 @@ A iff B iff C by {
 let fix n : N
 let p : N where p > n, Prime(p)
 exists p by {
-  M := n! + 1
+  let M := n! + 1
   let fix q : N where Prime(q), divides(q, M); exists q by library # M >= 2 has a prime factor
   if q <= n then {
     divides(q, n!) # q is one of the factors of n!
@@ -907,7 +952,7 @@ exists p by {
 let p, q : N where q >= 1, p^2 = 2 * q^2
 not exists p, q by {
   fix p, q
-  g := gcd(p, q)
+  let g := gcd(p, q)
   let fix a, b : N where p = g * a, q = g * b, a and b are coprime
   exists a, b by library
   a^2 = 2 * b^2 # cancel g², which is not 0 since q >= 1
@@ -1008,7 +1053,7 @@ For readers who formalize, each construct has a close counterpart in Lean 4 with
 | Context statement on unfixed x | Refinement type $\{x : A \mid P\,x\}$ | Hypothesis `(h : P x)` |
 | `fix x`, then $\varphi$ | $\Pi$, $\forall$-introduction | `∀ x, P x → φ`; `intro x hx` |
 | `exists x`, `unique x` | Truncated $\Sigma$, $\exists!$ | `∃ x, ...`, `∃! x, ...` |
-| `x := t` | A let-binding | `set x := t with hx` |
+| `let x := t` | A let-binding | `set x := t with hx` |
 | `let fix x where P; exists x by h` | $\exists$-elimination | `obtain ⟨x, hx⟩ := h` |
 | `with t for x` | $\forall$-elimination | `h t` |
 | `use t for x` | $\exists$-introduction | `use t` |
@@ -1023,8 +1068,6 @@ For readers who formalize, each construct has a close counterpart in Lean 4 with
 Lean's division is total, with $1/0 = 0$, so a faithful translation must keep Telescope's obligations, such as $x \ne 0$ for $1/x$, as explicit hypotheses.
 
 **Background.** Telescopes come from de Bruijn (1991) and Martin-Löf type theory (1984), quantifiers as adjoints from Lawvere (1969), game semantics from Hintikka (1973), branching quantifiers from Henkin (1961), and refinement types from work such as Liquid Haskell (2014). Mizar, Isabelle/Isar and Naproche are earlier readable formal languages.
-
-Changes from earlier versions and open questions live in the [Telescope change log](https://claude.ai/artifact/67NmBvi7REEu1f2bMhZmrp).
 
 ## Glossary
 
@@ -1057,16 +1100,19 @@ Changes from earlier versions and open questions live in the [Telescope change l
 | `exists x`, `not exists x`, `unique x` | Some, none, or exactly one application left under every fixed one |
 | `let y : T indep x` | Declare y without letting it depend on x |
 | `{ ... }`, `lambda (params) { ... }` | A block, and a block with parameters |
-| `x := t`, `def P(...) { ... }` | A constant, and a named lambda |
+| `let x := t`, `def P(...) { ... }` | A constant, and a named lambda |
+| `let a(x : A) := t`, `a_n` | A function by its formula, and `a(n)` |
 | `def f(...) -> T { ...; return t }` | A function giving a value; at most one t is allowed |
 | `B[x in S where C](t)` | An aggregate over a fresh x |
+| `(x : A) -> B(x)` | A dependent function type |
+| `g circ f`, `times`, `cup`, `infty`, `emptyset` | Symbols, written as LaTeX names without the backslash |
 | `# pseudo telescope` | A draft that settles the order first |
 | `P by { ... }` | A proof of P |
 | `use t for x`, `with t for x` | Give a witness, or use a fact at t |
 | `if K then { ... }`, `case P then { ... }` | Assume K, or split into cases |
 | `absurd`, `absurd by P, not P` | No applications are left |
 | `by library`, `by induction n`, `by ?` | Reason words |
-| `P[w ~ D](φ)`, `E[w ~ D](t)` | Probability and expectation, with w drawn from D |
+| `P[w ~ D](phi)`, `E[w ~ D](t)` | Probability and expectation, with w drawn from D |
 | `by computation` | A reason word for a finite check or a calculation |
 
-**Reserved words.** These cannot name a variable: `let`, `fix`, `exists`, `not`, `unique`, `and`, `or`, `if`, `then`, `iff`, `where`, `indep`, `in`, `lambda`, `def`, `return`, `by`, `use`, `with`, `for`, `case`, `absurd`, `induction`, `library`, `computation`, `true`, `false`. Name an eigenvalue `λ` or `lam`, not `lambda`.
+**Reserved words.** These cannot name a variable: `let`, `fix`, `exists`, `not`, `unique`, `and`, `or`, `if`, `then`, `iff`, `where`, `indep`, `in`, `lambda`, `def`, `return`, `by`, `use`, `with`, `for`, `case`, `absurd`, `induction`, `library`, `computation`, `true`, `false`, and the symbol names of section 15, such as `circ`, `times`, `cup`, `infty` and `emptyset`. Name an eigenvalue `lam`, not `lambda`.
