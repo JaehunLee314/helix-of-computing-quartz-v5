@@ -1,15 +1,15 @@
 *읽을 예정인 책은 이탈릭체 표시, 읽는 중이거나 읽은 책은 따로 표시하지 않음*
 
-## 컴퓨터과학
+## 컴퓨터과학 Computer Science 
 - Michael T. Goodrich 외, Data Structures and Algorithms in Python
 - Remzi H. Arpaci-Dusseau, Andrea C. Arpaci-Dusseau, Operating Systems: Three Easy Pieces
 
-## 컴퓨터공학
+## 컴퓨터공학 Computer Engineering
 - Scott Chacon, Ben Straub, Pro Git
 - Erich Gamma 외, Design Patterns: Elements of Reusable Object-Oriented Software
 - Andrew Troelsen, Phil Japikse, Pro C# 10 with .NET 6
 
-## 머신러닝
+## 머신러닝 Machine Learning
 - Stuart Russell, Peter Norvig, Artificial Intelligence: A Modern Approach
 - Gareth James 외, An Introduction to Statistical Learning with Applications
 - Trevor Hastie 외, The Elements of Statistical Learning
@@ -18,40 +18,41 @@
 - *Ian Goodfellow 외, Deep Learning*
 - Simon J. D. Prince, Understanding Deep Learning
 
-## 인공지능 & 뇌과학
+## 인공지능 & 뇌과학 Artificial Intelligence & Brain Science
 - 래리 R. 스콰이어, 에릭 R. 캔델, 기억의 비밀
 - Roger Penrose, The Emperor's New Mind
 - *Max Bennett, A Brief History of Intelligence*
 - *Sebastian Mallaby, The Infinity Machine: Demis Hassabis, DeepMind, and the Quest for Superintelligence*
 
-## 디자인 & 경영
+## 디자인 & 경영 Design & Management
 - Don Norman, The Design of Everyday Things
 - Eric Ries, The Lean Startup
 - PMI, PMBOK Guide
 - Marty Cagan, INSPIRED
 - *Amy C. Edmondson, The Fearless Organization: Creating Psychological Safety in the Workplace for Learning, Innovation, and Growth*
 
-## 통계학
+## 통계학 Statistics
 - Sheldon Ross, A First Course in Probability
 - Claude E. Shannon, A Mathematical Theory of Communication
 - Thomas M. Cover, Joy A. Thomas, Elements of Information Theory
 - George Casella, Roger L. Berger, Statistical Inference
 - Douglas C. Montgomery, Design and Analysis of Experiments
+- Richard McElreath, Statistical Rethinking
 
-## 선형대수
+## 선형대수 Linear Algebra
 - Linear Algebra and Its Applications
 - 이인석, 선형대수와 군
 
-## 미적분학
+## 미적분학 Calculus
 - David Bachman, A Geometric Approach to Differential Forms
 - Walter Rudin, Principles of Mathematical Analysis
 - James Stewart, 미분적분학
 
-## 최적화, 신호처리
+## 최적화, 신호처리 Optimization, Signal Processing
 - Stephen Boyd, Lieven Vandenberghe, Convex Optimization
 - Alan V. Oppenheim, Alan S. Willsky, Signals and Systems
 
-## 이산수학
+## 이산수학 Discrete Mathematics
 - Saunders Mac Lane, Categories for the Working Mathematician
 - Bartosz Milewski, Category Theory for Programmers
 - F. William Lawvere, Diagonal Arguments and Cartesian Closed Categories
@@ -61,33 +62,33 @@
 - Benjamin C. Pierce, Types and Programming Languages
 - 이병덕, 논리적 추론과 증명
 
-## 수학 일반
+## 수학 일반 Math General
 - Bertrand Russell, Introduction to Mathematical Philosophy
 - George Pólya, How to Solve It
 
-## 사회학 & 역사학 등
+## 사회학 & 역사학 등 Sociology, History, ...
 - *조지프 슘페터, 자본주의 사회주의 민주주의*
 - Hannah Arendt, Eichmann in Jerusalem
 - 동아시아 국제관계
 - 박시백, 박시백의 조선왕조실록
 - 장강명, 먼저 온 미래
 
-## 동양철학
+## 동양철학 Eastern Philosophy
 - 손무, 손자병법
 - 나가르주나(용수), 중론
 - 펑유란, 중국철학사
 - 전호근, 한국철학사
 
-## 서양철학
+## 서양철학 Western Philosophy
 - 페르디낭 드 소쉬르, 일반언어학 강의
 
-## 한국문학
+## 한국문학 Korean Literature
 - 한강, 흰
 - 한강, 작별하지 않는다
 - 이청준, 당신들의 천국
 - 김승옥, 무진기행
 
-## 해외문학
+## 해외문학 Literature
 - 움베르토 에코, 장미의 이름
 - 나쓰메 소세키, 마음
 - 히가시노 게이고, 나미야 잡화점의 기적
