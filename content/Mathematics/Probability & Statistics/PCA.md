@@ -1,5 +1,5 @@
 **Prerequisites:** [[Orthogonally Diagonalizable]]
-## Vector Valued RV
+## Vector Valued R.V.s
 
 Random variable $X_1, X_2, ..., X_n$가 $X_i \in R^p$이고 독립항등분포를 따른다고 하자. 그러면 sample mean과 variance는 다음과 같이 주어진다.
 
