@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Telescope is a way of writing mathematics so that nothing about its structure is left for the reader to guess: which variables are fixed, what depends on what, and which lines are assumptions and which are claims. It is meant for daily work. Use it to write a cleaner version of your own argument, or to rewrite a textbook proof until you are sure what it says.
+Telescope is a way of writing mathematics with clarity. It is meant for daily work. Use it to write a cleaner version of your own argument, or to rewrite a textbook proof until you are sure what it says.
 
 Telescope borrows from programming, where context is managed with scope, functions and the order of statements, and from logic, where the order of quantifiers carries the meaning. A Telescope text still reads as mathematics. Inside a statement you may write any mathematics a colleague would read without ambiguity, such as `f is continuous on [a, b]`. Telescope only fixes the structure around it.
 
-Telescope is being designed, not implemented. Nothing runs or checks it yet, so this document describes what a text means rather than how a machine would process it, and it is free to try out new ways of writing.
+Telescope is being designed, but not implemented. Nothing runs or checks it yet, so this document describes what a text means rather than how a machine would process it, and it is free to try out new ways of writing.
 
 The reader is assumed to know some programming, classical logic, a little type theory and undergraduate mathematics.
 
@@ -79,7 +79,7 @@ A context statement never fails. At worst it leaves nothing, and that is still a
 
 ### 3. Asking what is left: `exists`, `not exists`, `unique`
 
-Context statements only trim. To say something, ask what is left:
+Context statements only trim. To say something, we can ask what is left:
 
 ```
 let x : R
@@ -126,7 +126,7 @@ fix p
 p mod 2 = 1 # true: ∀p. Prime(p) ∧ p ≠ 2 → p is odd
 ```
 
-That is the whole rule of roles:
+Therefore:
 
 - **Before** a variable is fixed, a statement about it is a context statement. It trims.
 - **After** every variable a statement mentions is fixed, it is a claim statement. It must hold.
@@ -135,7 +135,7 @@ Fixing claims nothing about existence. If no application of p were left, every c
 
 A judgement can be a claim too. If x was declared real and its context leaves only 0 and 1, then after `fix x` the line `x : N` claims that every remaining x is a natural number.
 
-### 5. Order is meaning
+### 5. Meaning in order
 
 A statement that mentions a fixed variable and an unfixed one is a context statement on the unfixed one, applied separately under each fixed application. `exists` then asks whether every fixed application still has something below it. Here is Euclid's theorem:
 
@@ -160,13 +160,15 @@ exists p # false: no prime exceeds every n
 
 Now p is chosen first and n hangs below it, frozen. `p > n` mentions p, which is unfixed, so it trims p. It fails at some `n -> a` under every `p -> b`, and since n is frozen that failure cannot be absorbed at n. It climbs to `p -> b` and removes it. Nothing is left, and `exists p` fails. The text says $\exists p\ \forall n.\ p > n$, which is false.
 
-The general picture: a failure climbs up through frozen levels and stops at the first unfixed application, which it removes. If it reaches the root, a claim is false. This refines the rule of section 4: a statement whose variables are all fixed is a claim only when no unfixed level sits above them. Otherwise its failure stops at that level and trims it. Frozen levels behave like $\forall$ and unfixed ones like $\exists$, in the order of the `let`s.
+In summary, a failure climbs up through frozen levels and stops at the first unfixed application, which it removes. If it reaches the root, a claim is false. This refines the rule of section 4: a statement whose variables are all fixed is a claim only when no unfixed level sits above them. Otherwise its failure stops at that level and trims it. Frozen levels behave like $\forall$ and unfixed ones like $\exists$, in the order of the `let`s.
 
 **When you trim matters.** Take S = {1, 2, 3}:
 
 ```
 let x : S; let y : S
-y > x # x -> 3 has no y left, so it is removed: x -> 1: y -> 2, y -> 3 | x -> 2: y -> 3
+y > x
+# here, x -> 3 has no y left, so it is removed: 
+# x -> 1: y -> 2, y -> 3 | x -> 2: y -> 3
 fix x # x is every value in {1, 2}
 y < 3 # removes y -> 3: x -> 1: y -> 2 | x -> 2: nothing left
 exists y # false at x -> 2
@@ -231,7 +233,7 @@ d > 0
 exists d
 ```
 
-Read it level by level. e is fixed, so it is every positive real. d is unfixed and may depend on e. The block is a proposition about e and d, judged at each `d -> s`. Inside it, x is fixed, so it is every x within s of a, and `|f(x) - L| < e` must hold for each of them. If it fails at some x, the block is false at `d -> s`, and since d is unfixed, the block removes `d -> s`. So the block keeps exactly the d that work for every x. On leaving, the x level is removed, and `exists d` asks whether every e still has a d:
+We read it level by level. e is fixed, so it is every positive real. d is unfixed and may depend on e. The block is a proposition about e and d, judged at each `d -> s`. Inside it, x is fixed, so it is every x within s of a, and `|f(x) - L| < e` must hold for each of them. If it fails at some x, the block is false at `d -> s`, and since d is unfixed, the block removes `d -> s`. So the block keeps exactly the d that work for every x. On leaving, the x level is removed, and `exists d` asks whether every e still has a d:
 
 $$
 \forall e > 0\ \exists d > 0\ \forall x\ \bigl(0 < |x - a| < d \to |f(x) - L| < e\bigr)
@@ -339,7 +341,9 @@ The tree also explains the mistakes that are easiest to make.
 ```
 let x : N; let y : N
 y < x
-exists y # nothing above y is fixed: this removes x -> 0 and claims only that some x has a y
+exists y 
+# nothing above y is fixed: 
+# this removes x -> 0 and claims only that some x has a y
 fix x
 x > 0 # true, but only because exists y quietly removed x -> 0
 ```
@@ -484,7 +488,10 @@ A block without `return` owes nothing for its own result, but the uses inside it
 **Facts before `return`.** A value body may contain claim lines before `return`. Each becomes a fact for the lines below it, so an obligation that does not follow from the context can cite its reason there:
 
 ```
-def inv<A : Type, B : Type>(f : A -> B where Injective(f), Surjective(f)) -> (B -> A) {
+def inv<A : Type, B : Type>(
+  f : A -> B where Injective(f), 
+  Surjective(f)
+) -> (B -> A) {
   Bijective(f) by f # injective and surjective
   return inverse(f) # inverse owes Bijective(f), the line above
 }

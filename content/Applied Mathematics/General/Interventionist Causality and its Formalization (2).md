@@ -86,7 +86,10 @@ _(Collider)_ 공통 결과 $Z$로 stratify하면 원래 독립이던 $X$와 $Y$ 
 
 세 구조를 보면 conditioning이 path를 막는 경우와 여는 경우가 있다. Fork와 chain은 가운데 노드로 conditioning하면 막히고, collider는 conditioning하지 않으면 막혀 있다가 가운데 노드(또는 그 descendant)로 conditioning하면 열린다. 이것을 일반적인 path에 대해 정리한 것이 d-separation이다.
 
-> **Definition 6.1 (d-separation)** DAG에서 노드 집합 $S$가 path $i_1, ..., i_m$을 막는다(block)는 것은 path 위의 어느 노드 $i_k$에 대해 다음 중 하나가 성립하는 것이다. (단, $i_1, i_m \notin S$) (i) $i_k \in S$이고, $i_{k-1} \to i_k \to i_{k+1}$ 또는 $i_{k-1} \leftarrow i_k \leftarrow i_{k+1}$ 또는 $i_{k-1} \leftarrow i_k \to i_{k+1}$이다. (ii) $i_k$와 그 descendant가 모두 $S$에 속하지 않고, $i_{k-1} \to i_k \leftarrow i_{k+1}$이다.
+> **Definition 6.1 (d-separation)** DAG에서 노드 집합 $S$가 path $i_1, ..., i_m$을 막는다(block)는 것은 path 위의 어느 노드 $i_k$에 대해 다음 중 하나가 성립하는 것이다. (단, $i_1, i_m \notin S$) 
+> 
+> (i) $i_k \in S$이고, $i_{k-1} \to i_k \to i_{k+1}$ 또는 $i_{k-1} \leftarrow i_k \leftarrow i_{k+1}$ 또는 $i_{k-1} \leftarrow i_k \to i_{k+1}$이다. 
+> (ii) $i_k$와 그 descendant가 모두 $S$에 속하지 않고, $i_{k-1} \to i_k \leftarrow i_{k+1}$이다.
 > 
 > 서로소인 노드 집합 $A, B$ 사이의 모든 path가 $S$에 의해 막히면, $A$와 $B$가 $S$에 의해 d-separated되었다고 하고 $A \perp_G B \mid S$로 적는다. (Peters et al. 2017, p. 83)
 
@@ -112,7 +115,7 @@ SCM에서 local Markov property가 성립하는 이유는 노이즈의 독립성
 
 $$  
 \begin{aligned}  
-(V_i \mid Pa(V_i) = pa(v_i),\ ND(V_i) = nd(v_i)) \sim &\text{distribution of } (f_i(pa(v_i), U_i) \mid ND(V_i) = nd(v_i)) \\  
+(V_i \mid Pa(V_i) = pa(v_i),\ ND(V_i) = nd(v_i))\ \sim \ &\text{distribution of } (f_i(pa(v_i), U_i) \mid ND(V_i) = nd(v_i)) \\  
 &= \text{distribution of } (f_i(pa(v_i), U_i))  
 \end{aligned}  
 $$
